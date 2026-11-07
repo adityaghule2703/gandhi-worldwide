@@ -28,6 +28,17 @@ import {
 import CIcon from '@coreui/icons-react';
 import { cilCloudDownload, cilReload } from '@coreui/icons';
 import Select from 'react-select';
+import { useAuth } from '../../context/AuthContext';
+import {
+  hasSafePagePermission,
+  MODULES,
+  PAGES,
+  ACTIONS,
+  canViewPage,
+  canCreateInPage,
+  canUpdateInPage,
+  canDeleteInPage
+} from '../../utils/modulePermissions';
 
 const StockAvailabilityDashboard = () => {
   const [data, setData] = useState([]);
@@ -49,6 +60,70 @@ const StockAvailabilityDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  // ✅ Read permissions from AuthContext
+  const { permissions = [] } = useAuth();
+
+  // ==================== PAGE-LEVEL PERMISSIONS ====================
+  // All four CRUD permission flags for Stock Availability Dashboard
+  const hasStockAvailabilityView = hasSafePagePermission(
+    permissions,
+    MODULES.PURCHASE,
+    PAGES.PURCHASE.STOCK_AVAILABILITY_DASHBOARD,
+    ACTIONS.VIEW
+  );
+
+  const hasStockAvailabilityCreate = hasSafePagePermission(
+    permissions,
+    MODULES.PURCHASE,
+    PAGES.PURCHASE.STOCK_AVAILABILITY_DASHBOARD,
+    ACTIONS.CREATE
+  );
+
+  const hasStockAvailabilityUpdate = hasSafePagePermission(
+    permissions,
+    MODULES.PURCHASE,
+    PAGES.PURCHASE.STOCK_AVAILABILITY_DASHBOARD,
+    ACTIONS.UPDATE
+  );
+
+  const hasStockAvailabilityDelete = hasSafePagePermission(
+    permissions,
+    MODULES.PURCHASE,
+    PAGES.PURCHASE.STOCK_AVAILABILITY_DASHBOARD,
+    ACTIONS.DELETE
+  );
+
+  // Using convenience functions for cleaner code
+  const canViewStockAvailability = canViewPage(
+    permissions,
+    MODULES.PURCHASE,
+    PAGES.PURCHASE.STOCK_AVAILABILITY_DASHBOARD
+  );
+  const canCreateStockAvailability = canCreateInPage(
+    permissions,
+    MODULES.PURCHASE,
+    PAGES.PURCHASE.STOCK_AVAILABILITY_DASHBOARD
+  );
+  const canUpdateStockAvailability = canUpdateInPage(
+    permissions,
+    MODULES.PURCHASE,
+    PAGES.PURCHASE.STOCK_AVAILABILITY_DASHBOARD
+  );
+  const canDeleteStockAvailability = canDeleteInPage(
+    permissions,
+    MODULES.PURCHASE,
+    PAGES.PURCHASE.STOCK_AVAILABILITY_DASHBOARD
+  );
+
+  // ✅ EXPORT gates on VIEW permission (not CREATE)
+  const canExportStockAvailability = hasStockAvailabilityView || canViewStockAvailability;
+
+  // Page-level access gate (VIEW)
+  const canViewThisPage = hasStockAvailabilityView || canViewStockAvailability;
+
+  // Excel button visible only when user has VIEW permission
+  const canExportExcel = canExportStockAvailability;
+
   // ✅ Big number style for all numeric cells
   const bigNumberStyle = {
     fontSize: '1.05rem',
@@ -68,6 +143,8 @@ const StockAvailabilityDashboard = () => {
   };
 
   useEffect(() => {
+    if (!canViewThisPage) return; // don't fetch if no access
+
     const fetchBranches = async () => {
       try {
         const response = await axiosInstance.get('/branches');
@@ -77,9 +154,11 @@ const StockAvailabilityDashboard = () => {
       }
     };
     fetchBranches();
-  }, []);
+  }, [canViewThisPage]);
 
   useEffect(() => {
+    if (!canViewThisPage) return;
+
     const fetchModels = async () => {
       try {
         const response = await axiosInstance.get('/models/all/status');
@@ -91,9 +170,11 @@ const StockAvailabilityDashboard = () => {
       }
     };
     fetchModels();
-  }, []);
+  }, [canViewThisPage]);
 
   useEffect(() => {
+    if (!canViewThisPage) return;
+
     const fetchColors = async () => {
       try {
         const response = await axiosInstance.get('/colors');
@@ -107,9 +188,11 @@ const StockAvailabilityDashboard = () => {
       }
     };
     fetchColors();
-  }, []);
+  }, [canViewThisPage]);
 
   const fetchStockData = async () => {
+    if (!canViewThisPage) return;
+
     try {
       setLoading(true);
       setError(null);
@@ -139,11 +222,22 @@ const StockAvailabilityDashboard = () => {
   };
 
   useEffect(() => {
+    if (!canViewThisPage) {
+      setLoading(false);
+      return;
+    }
     fetchStockData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filters]);
+  }, [filters, canViewThisPage]);
 
   const handleExportExcel = async () => {
+    // ✅ Export requires VIEW permission
+    if (!canExportStockAvailability) {
+      showError('You do not have permission to export stock availability data.');
+      setError('You do not have permission to export stock availability data.');
+      return;
+    }
+
     try {
       const params = new URLSearchParams();
       Object.entries(filters).forEach(([key, value]) => {
@@ -201,7 +295,6 @@ const StockAvailabilityDashboard = () => {
     ));
   };
 
-  // ✅ Godown cells now use bigNumberStyle
   const renderGodownCells = (row) => {
     return godowns.map((godown) => (
       <CTableDataCell key={godown.id} style={bigNumberStyle}>
@@ -223,6 +316,22 @@ const StockAvailabilityDashboard = () => {
     filters.modelId && filters.modelId !== 'all'
       ? modelOptions.find(opt => opt.value === filters.modelId) || null
       : null;
+
+  // ✅ Block entire page if no view permission
+  if (!canViewThisPage) {
+    return (
+      <div>
+        <div className='title'>Stock Availability Tracker</div>
+        <CCard className='table-container mt-4'>
+          <CCardBody>
+            <CAlert color="danger" className="mb-0">
+              You do not have permission to view the Stock Availability Dashboard.
+            </CAlert>
+          </CCardBody>
+        </CCard>
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -313,15 +422,17 @@ const StockAvailabilityDashboard = () => {
                 <CIcon icon={cilReload} className="me-1" />
                 Refresh
               </CButton>
-              <CButton 
-                size="sm" 
-                color="success" 
-                onClick={handleExportExcel}
-                className="flex-grow-1"
-              >
-                <CIcon icon={cilCloudDownload} className="me-1" />
-                Excel
-              </CButton>
+              {canExportExcel && (
+                <CButton 
+                  size="sm" 
+                  color="success" 
+                  onClick={handleExportExcel}
+                  className="flex-grow-1"
+                >
+                  <CIcon icon={cilCloudDownload} className="me-1" />
+                  Excel
+                </CButton>
+              )}
             </CCol>
           </CRow>
         </CCardHeader>
@@ -368,7 +479,6 @@ const StockAvailabilityDashboard = () => {
                           <CTableDataCell>{row.model}</CTableDataCell>
                           <CTableDataCell>{row.colour}</CTableDataCell>
 
-                          {/* ✅ Bigger, bolder numeric cells */}
                           <CTableDataCell style={bigNumberStyle}>{row.showroomStock}</CTableDataCell>
                           {renderGodownCells(row)}
                           <CTableDataCell style={bigNumberStyle}>{row.damage}</CTableDataCell>

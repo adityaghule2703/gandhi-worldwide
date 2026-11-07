@@ -3964,13 +3964,13 @@ if (canViewPage(userPermissions, MODULES.HR_MANAGEMENT, PAGES.HR_MANAGEMENT.INCE
     });
   }
 
-  if (canViewPage(userPermissions, MODULES.PURCHASE, PAGES.PURCHASE.INWARD_STOCK)) {
-    purchaseItems.push({
-      component: CNavItem,
-      name: 'Stock Availability Dashboard',
-      to: '/stock-availability-dashboard',
-    });
-  }
+ if (canViewPage(userPermissions, MODULES.PURCHASE, PAGES.PURCHASE.STOCK_AVAILABILITY_DASHBOARD)) {
+  purchaseItems.push({
+    component: CNavItem,
+    name: 'Stock Availability Dashboard',
+    to: '/stock-availability-dashboard',
+  });
+}
 
   if (canViewPage(userPermissions, MODULES.PURCHASE, PAGES.PURCHASE.INWARD_STOCK)) {
     purchaseItems.push({
@@ -4011,6 +4011,14 @@ if (canViewPage(userPermissions, MODULES.HR_MANAGEMENT, PAGES.HR_MANAGEMENT.INCE
       to: '/mis-only-vehicles',
     });
   }
+
+  if (canViewPage(userPermissions, MODULES.PURCHASE, PAGES.PURCHASE.MIS_ONLY_SOLD)) {
+  purchaseItems.push({
+    component: CNavItem,
+    name: 'MIS Only Sold',
+    to: '/mis-only-sold',
+  });
+}
 
   if (canViewPage(userPermissions, MODULES.PURCHASE, PAGES.PURCHASE.INWARD_STOCK)) {
     purchaseItems.push({

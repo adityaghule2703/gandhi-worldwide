@@ -2,6 +2,7 @@ import React from 'react';
 
 
 
+const MisOnlySold = React.lazy(() => import('../views/purchase/MisOnlySold'))
 const HaritaModelMapping = React.lazy(() => import('../views/purchase/HaritaModelMapping'))
 const StockAvailabilityDashboard = React.lazy(() => import('../views/purchase/StockAvailabilityDashboard'))
 const MisOnlyVehicles = React.lazy(() => import('../views/purchase/MisOnlyVehicles'))
@@ -21,6 +22,7 @@ const UploadChallan = React.lazy(() => import('../views/purchase/UploadChallan')
 export const purchaseRoutes = [
   { path: '/stock-availability-dashboard', name: 'Stock Availability Dashboard', element: StockAvailabilityDashboard},
   { path: '/mis-only-vehicles', name: 'MIS Only Vehicles', element: MisOnlyVehicles},
+  { path: '/mis-only-sold', name: 'MIS Only Sold', element: MisOnlySold},
   { path: '/advantage-tvs-vehicles', name: 'Advantage TVS Vehicles', element: AdvantageTVSVehicles},
   { path: '/advantage-model-mapping', name: 'Advantage Model Mapping', element: AdvantageModelMapping},
   { path: '/harita-model-mapping', name: 'Harita Model Mapping', element: HaritaModelMapping},

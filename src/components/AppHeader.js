@@ -1605,8 +1605,8 @@ const AppHeader = () => {
     setAccOtpLoading(true)
     setAccOtpError(null)
     try {
-      const response = await axiosInstance.get('/accecolatorOtp')
-      if (response.data.success) {
+      const response = await axiosInstance.get('/dms-otp')
+      if (response.data.status === 'success') {
         setAccOtpData(response.data.data)
         setAccOtpSuccess(null)
       } else {
@@ -1631,10 +1631,10 @@ const AppHeader = () => {
     setAccOtpSuccess(null)
 
     try {
-      const response = await axiosInstance.post('/accecolatorOtp', {
-        otp: accOtpCode.trim(),
+      const response = await axiosInstance.post('/dms-otp', {
+        code: accOtpCode.trim(),
       })
-      if (response.data.success) {
+      if (response.data.status === 'success') {
         setAccOtpSuccess('Accelerator OTP saved successfully!')
         setAccOtpCode('')
         await fetchAccOtps()
@@ -2507,7 +2507,7 @@ const AppHeader = () => {
                       <CIcon icon={cilPlus} size="sm" />
                     </CInputGroupText>
                     <CFormInput
-                      placeholder="Enter Accelerator OTP (e.g., 3333)"
+                      placeholder="Enter Accelerator OTP (e.g., 1234)"
                       value={accOtpCode}
                       onChange={(e) => setAccOtpCode(e.target.value)}
                       disabled={isSavingAccOtp}
@@ -2551,7 +2551,7 @@ const AppHeader = () => {
                   Loading Accelerator OTP...
                 </p>
               </div>
-            ) : accOtpData?.otp ? (
+            ) : accOtpData?.dmsOtp?.code ? (
               <div>
                 <div className="d-flex justify-content-between align-items-center mb-3">
                   <span style={{ fontSize: 13, color: '#6c757d' }}>
@@ -2561,12 +2561,7 @@ const AppHeader = () => {
                 <div style={s.otpItem}>
                   <div>
                     <div style={s.otpLabel}>OTP Code</div>
-                    <div style={s.otpCode}>{accOtpData.otp}</div>
-                    {accOtpData.updatedAt && (
-                      <div style={s.otpId}>
-                        Updated: {formatFullDate(accOtpData.updatedAt)}
-                      </div>
-                    )}
+                    <div style={s.otpCode}>{accOtpData.dmsOtp.code}</div>
                   </div>
                   <CBadge color="success" style={{ fontSize: 12, padding: '6px 14px' }}>
                     Active
