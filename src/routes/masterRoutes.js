@@ -106,7 +106,11 @@ import React from 'react';
 
 
 
-  
+
+
+
+const StockAuditorList = React.lazy(() => import('../views/masters/stockauditor/StockAuditorList'))  
+const AddStockAuditor = React.lazy(() => import('../views/masters/stockauditor/AddStockAuditor'))  
 const Godowns = React.lazy(() => import('../views/masters/godowns/Godowns'))
 const DeliveryMaster = React.lazy(() => import('../views/masters/deliverymaster/DeliveryMaster'))
 const HaritaModels = React.lazy(() => import('../views/masters/haritamodels/HaritaModels'))
@@ -170,6 +174,13 @@ const UpdateVerticalMaster = React.lazy(() => import('../views/masters/verticlem
 const MinimumBookingAmountList = React.lazy(() => import('../views/masters/minimumbookingamount/MinimumBookingAmountList'))
 
 export const masterRoutes = [
+
+
+
+     { path:'/stock-auditor/stock-auditor-list', name:'Stock Auditor List', element:StockAuditorList},
+      { path:'/stock-auditor/add-stock-auditor', name:'Add Stock Auditor', element:AddStockAuditor},
+       { path:'/stock-auditor/update-stock-auditor/:id', name:'Update Auditor List', element:AddStockAuditor},
+
     { path:'/branch/branch-list',name: 'Branch List', element: BranchList},
     { path:'/branch/add-branch',name: 'Add Branch', element: AddBranch},
     { path:'/branch/update-branch/:id',name: 'Add Branch', element: AddBranch},

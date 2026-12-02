@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import {
   CCard,
   CCardBody,
@@ -14,6 +14,9 @@ import {
   CFormLabel,
   CFormInput,
   CFormSelect,
+  CFormCheck,
+  CInputGroup,
+  CInputGroupText,
   CModal,
   CModalHeader,
   CModalTitle,
@@ -40,7 +43,7 @@ const PAGE_SIZE_OPTIONS = [10, 25, 50, 100];
 const DEFAULT_LIMIT = 25;
 
 const emptyForm = () => ({
-  model_name: '',
+  model_names: [], // array of selected model_name strings
   compatible_name: '',
   status: 'active',
 });
@@ -64,11 +67,16 @@ const InterestedVehiclesMapping = () => {
   const [formErrors, setFormErrors] = useState({});
   const [saving, setSaving] = useState(false);
 
+  // ── Checkbox options (fetched from /models, same as AddCustomer) ─────────
+  const [models, setModels] = useState([]);
+  const [modelsLoading, setModelsLoading] = useState(false);
+  const [modelsError, setModelsError] = useState('');
+  const [modelSearch, setModelSearch] = useState('');
+
   // ── Delete state ─────────────────────────────────────────────────────────
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
-  // Debounce timer for search
   const searchTimer = useRef(null);
 
   // ── Fetch list ───────────────────────────────────────────────────────────
@@ -105,7 +113,30 @@ const InterestedVehiclesMapping = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // ── Debounced search ─────────────────────────────────────────────────────
+  // ── Fetch all models for checkbox options (same /models API as AddCustomer) ──
+  const fetchModels = async () => {
+    setModelsLoading(true);
+    setModelsError('');
+    try {
+      const res = await axiosInstance.get('/models');
+      const list =
+        res.data?.data?.models ||
+        res.data?.models ||
+        res.data?.data ||
+        [];
+      setModels(Array.isArray(list) ? list : []);
+    } catch (err) {
+      setModelsError(
+        err.response?.data?.message ||
+          err.message ||
+          'Failed to load models'
+      );
+    } finally {
+      setModelsLoading(false);
+    }
+  };
+
+  // ── Debounced list search ────────────────────────────────────────────────
   const handleSearchChange = (value) => {
     setSearch(value);
     clearTimeout(searchTimer.current);
@@ -131,18 +162,26 @@ const InterestedVehiclesMapping = () => {
     setEditingId(null);
     setForm(emptyForm());
     setFormErrors({});
+    setModelSearch('');
     setShowModal(true);
+    fetchModels(); // same as AddCustomer
   };
 
   const openEdit = (row) => {
     setEditingId(row._id);
     setForm({
-      model_name: row.model_name || '',
+      model_names: Array.isArray(row.model_names)
+        ? [...row.model_names]
+        : row.model_name
+        ? [row.model_name]
+        : [],
       compatible_name: row.compatible_name || '',
       status: row.status || 'active',
     });
     setFormErrors({});
+    setModelSearch('');
     setShowModal(true);
+    fetchModels(); // same as AddCustomer
   };
 
   const closeModal = () => {
@@ -150,13 +189,42 @@ const InterestedVehiclesMapping = () => {
     setShowModal(false);
   };
 
+  // ── Checkbox toggle for model_names ──────────────────────────────────────
+  // Each model contributes its `model_name` string to form.model_names[]
+  const handleModelToggle = (model) => {
+    const name = model.model_name;
+    if (!name) return;
+    const alreadySelected = form.model_names.includes(name);
+    const next = alreadySelected
+      ? form.model_names.filter((n) => n !== name)
+      : [...form.model_names, name];
+    setForm({ ...form, model_names: next });
+    if (formErrors.model_names)
+      setFormErrors({ ...formErrors, model_names: '' });
+  };
+
+  // Filter models by search (same pattern as AddCustomer)
+  const filteredModels = useMemo(() => {
+    if (!modelSearch.trim()) return models;
+    const q = modelSearch.toLowerCase();
+    return models.filter((m) =>
+      (m.model_name || '').toLowerCase().includes(q)
+    );
+  }, [models, modelSearch]);
+
   // ── Validation ───────────────────────────────────────────────────────────
   const validate = () => {
     const errs = {};
-    if (!form.model_name.trim()) errs.model_name = 'Model name is required';
+    const cleanedNames = form.model_names
+      .map((n) => (n || '').trim())
+      .filter((n) => n !== '');
+
+    if (cleanedNames.length === 0)
+      errs.model_names = 'Please select at least one model';
     if (!form.compatible_name.trim())
       errs.compatible_name = 'Compatible name is required';
     if (!form.status) errs.status = 'Status is required';
+
     setFormErrors(errs);
     return Object.keys(errs).length === 0;
   };
@@ -165,9 +233,13 @@ const InterestedVehiclesMapping = () => {
   const handleSave = async () => {
     if (!validate()) return;
 
+    const modelNames = Array.from(
+      new Set(form.model_names.map((n) => n.trim()).filter((n) => n !== ''))
+    );
+
     const payload = {
-      model_name: form.model_name.trim(),
       compatible_name: form.compatible_name.trim(),
+      model_names: modelNames,
       status: form.status,
     };
 
@@ -232,6 +304,13 @@ const InterestedVehiclesMapping = () => {
     return out;
   })();
 
+  const renderModelNames = (row) => {
+    if (Array.isArray(row.model_names) && row.model_names.length) {
+      return row.model_names.join(', ');
+    }
+    return row.model_name || '—';
+  };
+
   return (
     <div>
       <div className="title">Interested Vehicles Mapping</div>
@@ -295,7 +374,7 @@ const InterestedVehiclesMapping = () => {
                   <CTableHead>
                     <CTableRow>
                       <CTableHeaderCell>Sr.no</CTableHeaderCell>
-                      <CTableHeaderCell>Model Name</CTableHeaderCell>
+                      <CTableHeaderCell>Model Names</CTableHeaderCell>
                       <CTableHeaderCell>Compatible Name</CTableHeaderCell>
                       <CTableHeaderCell>Status</CTableHeaderCell>
                       <CTableHeaderCell>Created By</CTableHeaderCell>
@@ -314,7 +393,7 @@ const InterestedVehiclesMapping = () => {
                       rows.map((row, i) => (
                         <CTableRow key={row._id}>
                           <CTableDataCell>{(page - 1) * limit + i + 1}</CTableDataCell>
-                          <CTableDataCell>{row.model_name}</CTableDataCell>
+                          <CTableDataCell>{renderModelNames(row)}</CTableDataCell>
                           <CTableDataCell>{row.compatible_name}</CTableDataCell>
                           <CTableDataCell>
                             <span
@@ -443,32 +522,14 @@ const InterestedVehiclesMapping = () => {
       </CCard>
 
       {/* ── Create / Edit Modal ─────────────────────────────────────────── */}
-      <CModal visible={showModal} onClose={closeModal} alignment="center">
+      <CModal visible={showModal} onClose={closeModal} alignment="center" size="lg">
         <CModalHeader>
           <CModalTitle>
             {editingId ? 'Edit Model Name Master' : 'Add Model Name Master'}
           </CModalTitle>
         </CModalHeader>
         <CModalBody>
-          <div className="mb-3">
-            <CFormLabel htmlFor="model_name">
-              Model Name <span className="required">*</span>
-            </CFormLabel>
-            <CFormInput
-              id="model_name"
-              value={form.model_name}
-              onChange={(e) => {
-                setForm({ ...form, model_name: e.target.value });
-                if (formErrors.model_name)
-                  setFormErrors({ ...formErrors, model_name: '' });
-              }}
-              placeholder="e.g. TVS Sport ES+ OBD IIB"
-            />
-            {formErrors.model_name && (
-              <small className="text-danger">{formErrors.model_name}</small>
-            )}
-          </div>
-
+          {/* Compatible Name */}
           <div className="mb-3">
             <CFormLabel htmlFor="compatible_name">
               Compatible Name <span className="required">*</span>
@@ -481,13 +542,108 @@ const InterestedVehiclesMapping = () => {
                 if (formErrors.compatible_name)
                   setFormErrors({ ...formErrors, compatible_name: '' });
               }}
-              placeholder="e.g. TVS Sport ES Plus OBD IIB"
+              placeholder="e.g. iPhone 14 Series"
             />
             {formErrors.compatible_name && (
               <small className="text-danger">{formErrors.compatible_name}</small>
             )}
           </div>
 
+          {/* Model Names — checkbox picker from /models */}
+          <div className="mb-3">
+            <CFormLabel>
+              Model Names <span className="required">*</span>
+            </CFormLabel>
+
+            {/* Search inside modal */}
+            <div style={{ marginBottom: 12 }}>
+              <CInputGroup>
+                <CInputGroupText className="input-icon">
+                  <CIcon icon={cilSearch} />
+                </CInputGroupText>
+                <CFormInput
+                  type="text"
+                  placeholder="Search models by name..."
+                  value={modelSearch}
+                  onChange={(e) => setModelSearch(e.target.value)}
+                  disabled={modelsLoading}
+                />
+              </CInputGroup>
+            </div>
+
+            {/* Checkbox list */}
+            <div
+              className="models-list"
+              style={{
+                maxHeight: 260,
+                overflowY: 'auto',
+                border: '1px solid #dee2e6',
+                borderRadius: 4,
+                padding: 12,
+              }}
+            >
+              {modelsLoading ? (
+                <div className="text-center py-3">
+                  <CSpinner size="sm" />
+                  <span className="ms-2">Loading models…</span>
+                </div>
+              ) : modelsError ? (
+                <div className="text-center py-3 text-danger">
+                  {modelsError}{' '}
+                  <CButton
+                    color="link"
+                    size="sm"
+                    className="p-0"
+                    onClick={fetchModels}
+                  >
+                    Retry
+                  </CButton>
+                </div>
+              ) : filteredModels.length > 0 ? (
+                filteredModels.map((model) => (
+                  <div key={model._id} className="model-checkbox mb-1">
+                    <CFormCheck
+                      id={`model-${model._id}`}
+                      label={model.model_name || '(unnamed)'}
+                      checked={form.model_names.includes(model.model_name)}
+                      onChange={() => handleModelToggle(model)}
+                    />
+                  </div>
+                ))
+              ) : (
+                <div className="text-center py-3 text-muted" style={{ fontStyle: 'italic' }}>
+                  {modelSearch
+                    ? 'No models found matching your search.'
+                    : 'No models available.'}
+                </div>
+              )}
+            </div>
+
+            {/* Selected summary */}
+            {form.model_names.length > 0 && (
+              <div
+                style={{
+                  marginTop: 12,
+                  padding: '8px 12px',
+                  backgroundColor: '#f8f9fa',
+                  border: '1px solid #dee2e6',
+                  borderRadius: 4,
+                  fontSize: 13,
+                }}
+              >
+                <strong>Selected ({form.model_names.length}):</strong>{' '}
+                {form.model_names.join(', ')}
+              </div>
+            )}
+
+            {formErrors.model_names && (
+              <div>
+                <small className="text-danger">{formErrors.model_names}</small>
+              </div>
+            )}
+          </div>
+
+          {/* Status */}
           <div className="mb-3">
             <CFormLabel htmlFor="status">
               Status <span className="required">*</span>
@@ -532,7 +688,8 @@ const InterestedVehiclesMapping = () => {
         </CModalHeader>
         <CModalBody>
           Are you sure you want to delete{' '}
-          <strong>{deleteTarget?.model_name}</strong>? This action cannot be undone.
+          <strong>{deleteTarget?.compatible_name || 'this mapping'}</strong>? This
+          action cannot be undone.
         </CModalBody>
         <CModalFooter>
           <CButton

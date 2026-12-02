@@ -18,6 +18,7 @@ import { aiMasterRoutes } from './routes/aiMasterRoutes'
 import { kycBufferMaster } from './routes/kycBufferRoutes'
 import { KycBulkDownloadRoutes }  from './routes/KycBulkDownloadRoutes'
 import { DmsPunchingSystemRoutes } from './routes/dmsPunchingSystemRoutes'
+import { stockAuditRoutes } from './routes/stockAuditRoutes'
 
 const Dashboard = React.lazy(() => import('./views/dashboard/Dashboard'))
 
@@ -35,6 +36,8 @@ const routes = [
    ...serviceManagementRoutes,
 
    ...stockMovementRoutes,
+
+   ...stockAuditRoutes,
 
    ...branchStockAuditRoutes,
    

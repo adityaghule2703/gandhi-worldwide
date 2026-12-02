@@ -4316,6 +4316,15 @@ if (dmsPunchingSystemItems.length > 0) {
     });
   }
 
+  if (canViewPage(userPermissions, MODULES.QUOTATION, PAGES.QUOTATION.QUOTATION_LIST)) {
+    _nav.push({
+      component: CNavItem,
+      name: 'Enquiry Punch',
+      to: '/enquiry-punch',
+      icon: <CIcon icon={cilDescription} customClassName="nav-icon" />,
+    });
+  }
+
   // Account Group
   const accountItems = []
   
@@ -4489,6 +4498,14 @@ if (dmsPunchingSystemItems.length > 0) {
       component: CNavItem,
       name: 'Download Insurance',
       to: '/downloadinsurance/downloadinsurance',
+    });
+  }
+
+  if (canViewPage(userPermissions, MODULES.INSURANCE, PAGES.INSURANCE.INSURANCE_DETAILS)) {
+    insuranceItems.push({
+      component: CNavItem,
+      name: 'Insurance Issues',
+      to: '/insurance-issues',
     });
   }
 
@@ -4696,6 +4713,26 @@ if (dmsPunchingSystemItems.length > 0) {
     });
   }
 
+
+   const stockAuditItems = []
+
+   
+    stockAuditItems.push({
+      component: CNavItem,
+      name: 'Stock Audit List',
+      to: '/stockaudit/stock-audit-list',
+    });
+ 
+
+  if (stockAuditItems.length > 0) {
+    _nav.push({
+      component: CNavGroup,
+      name: 'Stock Audit',
+      icon: <CIcon icon={cilLibrary} customClassName="nav-icon" />,
+      items: stockAuditItems,
+    });
+  }
+
   // Masters Group
   const mastersItems = []
   
@@ -4744,6 +4781,14 @@ if (dmsPunchingSystemItems.length > 0) {
       component: CNavItem,
       name: 'Model Analytics',
       to: '/modelanalytics/model-analytics',
+    });
+  }
+
+  if (canViewPage(userPermissions, MODULES.MASTERS, PAGES.MASTERS.VEHICLES)) {
+    mastersItems.push({
+      component: CNavItem,
+      name: 'Stock Auditor List',
+      to: '/stock-auditor/stock-auditor-list',
     });
   }
   

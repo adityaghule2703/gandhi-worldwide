@@ -18,7 +18,7 @@ import {
   hasSafePagePermission,
   MODULES, 
   PAGES,
-  ACTIONS,
+  ACTIONS, 
   TABS,
   canViewPage,
   canCreateInPage,
@@ -73,6 +73,7 @@ const DownloadInsurance = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [downloadingId, setDownloadingId] = useState(null);
   const [downloadingRsaId, setDownloadingRsaId] = useState(null);
+  const [downloadingEwId, setDownloadingEwId] = useState(null);
   
   // Server-side pagination state
   const [insuranceData, setInsuranceData] = useState([]);
@@ -112,53 +113,53 @@ const DownloadInsurance = () => {
   }, [hasInsuranceView, canViewCompleteInsuranceTab]);
 
   // Fetch data with server-side pagination and search
-const fetchData = async (page = 1, pageLimit = DEFAULT_LIMIT, search = '') => {
-  try {
-    setLoading(true);
-    const params = { 
-      page, 
-      limit: pageLimit
-    };
-    if (search) params.search = search;
-    
-    const response = await axiosInstance.get('/insurance-panel/completed', { params });
-    
-    let docs = [];
-    let totalCount = 0;
-    let totalPages = 1;
-    
-    if (response.data) {
-      docs = response.data.data || [];
-      totalCount = response.data.total || response.data.totalCount || docs.length;
-      totalPages = response.data.pages || response.data.totalPages || Math.ceil(totalCount / pageLimit);
+  const fetchData = async (page = 1, pageLimit = DEFAULT_LIMIT, search = '') => {
+    try {
+      setLoading(true);
+      const params = { 
+        page, 
+        limit: pageLimit
+      };
+      if (search) params.search = search;
       
-      // Handle different response structures
-      if (response.data.pagination) {
-        totalCount = response.data.pagination.total || docs.length;
-        totalPages = response.data.pagination.totalPages || 1;
+      const response = await axiosInstance.get('/insurance-panel/completed', { params });
+      
+      let docs = [];
+      let totalCount = 0;
+      let totalPages = 1;
+      
+      if (response.data) {
+        docs = response.data.data || [];
+        totalCount = response.data.total || response.data.totalCount || docs.length;
+        totalPages = response.data.pages || response.data.totalPages || Math.ceil(totalCount / pageLimit);
+        
+        // Handle different response structures
+        if (response.data.pagination) {
+          totalCount = response.data.pagination.total || docs.length;
+          totalPages = response.data.pagination.totalPages || 1;
+        }
       }
+      
+      setInsuranceData(docs);
+      setTotal(totalCount);
+      setPages(totalPages);
+      setCurrentPage(page);
+      setLimit(pageLimit);
+      setSearchQuery(search);
+      setFilteredCount(totalCount);
+      
+    } catch (error) {
+      const message = showError(error);
+      if (message) {
+        setError(message);
+      }
+      setInsuranceData([]);
+      setTotal(0);
+      setPages(1);
+    } finally {
+      setLoading(false);
     }
-    
-    setInsuranceData(docs);
-    setTotal(totalCount);
-    setPages(totalPages);
-    setCurrentPage(page);
-    setLimit(pageLimit);
-    setSearchQuery(search);
-    setFilteredCount(totalCount);
-    
-  } catch (error) {
-    const message = showError(error);
-    if (message) {
-      setError(message);
-    }
-    setInsuranceData([]);
-    setTotal(0);
-    setPages(1);
-  } finally {
-    setLoading(false);
-  }
-};
+  };
 
   // Handle search with debounce
   const handleSearch = (value) => {
@@ -289,6 +290,41 @@ const fetchData = async (page = 1, pageLimit = DEFAULT_LIMIT, search = '') => {
       showError(error.response?.data?.message || 'Failed to download RSA policy document');
     } finally {
       setDownloadingRsaId(null);
+    }
+  };
+
+  // Handle download EW (Extended Warranty) policy document
+  const handleDownloadEw = async (bookingNumber) => {
+    if (!bookingNumber) {
+      showError('No booking number available');
+      return;
+    }
+    
+    setDownloadingEwId(bookingNumber);
+    
+    try {
+      const response = await axiosInstance.get(`/insurance-panel/download-ew/${bookingNumber}`, {
+        responseType: 'blob'
+      });
+      
+      const blob = new Blob([response.data], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(blob);
+      
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `EW_Policy_${bookingNumber}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      
+      window.URL.revokeObjectURL(url);
+      
+      showSuccess('EW Policy downloaded successfully!');
+    } catch (error) {
+      console.error('EW Download error:', error);
+      showError(error.response?.data?.message || 'Failed to download EW policy document');
+    } finally {
+      setDownloadingEwId(null);
     }
   };
 
@@ -511,28 +547,31 @@ const fetchData = async (page = 1, pageLimit = DEFAULT_LIMIT, search = '') => {
                         </CTableDataCell>
                         <CTableDataCell>
                           <div className="d-flex gap-1 flex-wrap">
-                            <CButton
-                              size="sm"
-                              color="success"
-                              onClick={() => handleDownloadPolicy(policy.bookingNumber)}
-                              disabled={downloadingId === policy.bookingNumber}
-                              className="mb-1"
-                            >
-                              {downloadingId === policy.bookingNumber ? (
-                                <>
-                                  <CSpinner size="sm" className="me-1" />
-                                  Downloading...
-                                </>
-                              ) : (
-                                <>
-                                  <CIcon icon={cilCloudDownload} className="me-1" />
-                                  Harita
-                                </>
-                              )}
-                            </CButton>
+                            {/* Harita button → only if hasInsurancePolicy && policyNumber */}
+                            {policy.hasInsurancePolicy && policy.policyNumber ? (
+                              <CButton
+                                size="sm"
+                                color="success"
+                                onClick={() => handleDownloadPolicy(policy.bookingNumber)}
+                                disabled={downloadingId === policy.bookingNumber}
+                                className="mb-1"
+                              >
+                                {downloadingId === policy.bookingNumber ? (
+                                  <>
+                                    <CSpinner size="sm" className="me-1" />
+                                    Downloading...
+                                  </>
+                                ) : (
+                                  <>
+                                    <CIcon icon={cilCloudDownload} className="me-1" />
+                                    Harita
+                                  </>
+                                )}
+                              </CButton>
+                            ) : null}
                             
-                            {/* RSA button only visible when status is COMPLETED */}
-                            {policy.insuranceStatus === 'COMPLETED' && (
+                            {/* If RSA policy exists → show RSA button; otherwise → show EW button */}
+                            {policy.hasRSAPolicy && policy.rsaPolicyNumber ? (
                               <CButton
                                 size="sm"
                                 color="info"
@@ -552,7 +591,27 @@ const fetchData = async (page = 1, pageLimit = DEFAULT_LIMIT, search = '') => {
                                   </>
                                 )}
                               </CButton>
-                            )}
+                            ) : policy.hasEWPolicy && policy.ewPolicyNumber ? (
+                              <CButton
+                                size="sm"
+                                color="warning"
+                                onClick={() => handleDownloadEw(policy.bookingNumber)}
+                                disabled={downloadingEwId === policy.bookingNumber}
+                                className="mb-1"
+                              >
+                                {downloadingEwId === policy.bookingNumber ? (
+                                  <>
+                                    <CSpinner size="sm" className="me-1" />
+                                    Downloading...
+                                  </>
+                                ) : (
+                                  <>
+                                    <CIcon icon={cilCloudDownload} className="me-1" />
+                                    EW
+                                  </>
+                                )}
+                              </CButton>
+                            ) : null}
                           </div>
                         </CTableDataCell>
                       </CTableRow>
