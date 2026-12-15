@@ -1,5 +1,6 @@
 import React from 'react';
 
+const RTOPunching = React.lazy(() => import('../views/rto/RTOPunching'))
 const RTODashboard = React.lazy(() => import('../views/rto/RTODashboard'))
 const RtoInvoice = React.lazy(() => import('../views/rto/RtoInvoice'))
 const Application = React.lazy(() => import('../views/rto/Application'))
@@ -15,6 +16,7 @@ export const rtoRoutes = [
     { path:'/rto-invoice', name:'RTO Invoice', element:RtoInvoice},
     { path:'/rto/application', name:'RTO Application', element:Application},
     { path:'/rto/rto-paper', name:'RTO Paper', element:RTOPaper},
+    { path:'/rto/rto-punching', name:'RTO Punching', element:RTOPunching},
    
     { path:'/rto/rto-tax', name:'RTO Tax', element:RTOTax},
     { path:'/rto/hsrp-ordering', name:'HSRP Ordering', element:HSRPOrdering},

@@ -26858,6 +26858,33 @@ const permissionDescriptions = {
       "UPDATE": "Edit",
       "DELETE": "Delete"
     },
+    // NEW: MIS Only Vehicles page
+    "MIS Only Vehicles": {
+      "CREATE": "Create MIS only vehicle records / import",
+      "VIEW": "View MIS only vehicles",
+      "UPDATE": "Edit MIS only vehicle details",
+      "DELETE": "Delete MIS only vehicle records"
+    },
+    // NEW: Advantage TVS Vehicles page
+    "Advantage TVS Vehicles": {
+      "CREATE": "Create Advantage TVS vehicle records / import",
+      "VIEW": "View Advantage TVS vehicles",
+      "UPDATE": "Edit Advantage TVS vehicle details",
+      "DELETE": "Delete Advantage TVS vehicle records"
+    },
+    // NEW: Advantage Model Mapping page
+    "Advantage Model Mapping": {
+      "CREATE": "Create Advantage model mapping",
+      "VIEW": "View Advantage model mapping",
+      "UPDATE": "Edit Advantage model mapping",
+      "DELETE": "Delete Advantage model mapping"
+    },
+    "Harita Model Mapping": {
+      "CREATE": "Create Harita model mapping",
+      "VIEW": "View Harita model mapping",
+      "UPDATE": "Edit Harita model mapping",
+      "DELETE": "Delete Harita model mapping"
+    },
     // New Purchase pages
     "Stock Dashboard": {
       "CREATE": "Create stock dashboard reports",
@@ -27070,6 +27097,13 @@ const permissionDescriptions = {
       "VIEW": "View disbursement reports",
       "UPDATE": "Edit disbursement settings",
       "DELETE": "Delete disbursement records"
+    },
+    // NEW: HSRP Bracket Sales Invoice page
+    "HSRP Bracket Sales Invoice": {
+      "CREATE": "Generate and print HSRP bracket sales invoice",
+      "VIEW": "View HSRP bracket sales invoice page",
+      "UPDATE": "Edit HSRP bracket sales invoice details",
+      "DELETE": "Delete HSRP bracket sales invoice records"
     }
   },
   "Insurance": {
@@ -27082,7 +27116,22 @@ const permissionDescriptions = {
       "UPDATE": "Update",
       "DELETE": "Delete"
     },
-    
+    "Download Insurance": {
+      "VIEW": "View and download insurance"
+    },
+    "Insurance Issues": {
+      "CREATE": "Create insurance issue",
+      "VIEW": "View insurance issues",
+      "UPDATE": "Edit insurance issue",
+      "DELETE": "Delete insurance issue"
+    },
+    // NEW: AI Insurance Dashboard page
+    "AI Insurance Dashboard": {
+      "CREATE": "Create AI insurance dashboard reports",
+      "VIEW": "View AI insurance dashboard analytics",
+      "UPDATE": "Edit AI insurance dashboard settings",
+      "DELETE": "Delete AI insurance dashboard records"
+    }
   },
   "RTO": {
     "Dashboard": {
@@ -27311,6 +27360,40 @@ const permissionDescriptions = {
       "VIEW": "View wallpapers",
       "UPDATE": "Edit wallpaper settings",
       "DELETE": "Delete wallpaper"
+    },
+    "Stock Auditor List": {
+      "CREATE": "Create stock auditor",
+      "VIEW": "View stock auditor list",
+      "UPDATE": "Edit stock auditor",
+      "DELETE": "Delete stock auditor"
+    },
+    // NEW: Harita Models List page
+    "Harita Models List": {
+      "CREATE": "Create Harita model",
+      "VIEW": "View Harita models list",
+      "UPDATE": "Edit Harita model",
+      "DELETE": "Delete Harita model"
+    },
+    // NEW: Scheme List page
+    "Scheme List": {
+      "CREATE": "Create scheme",
+      "VIEW": "View scheme list",
+      "UPDATE": "Edit scheme",
+      "DELETE": "Delete scheme"
+    },
+    // NEW: Delivery Master page
+    "Delivery Master": {
+      "CREATE": "Create delivery master entry",
+      "VIEW": "View delivery master list",
+      "UPDATE": "Edit delivery master entry",
+      "DELETE": "Delete delivery master entry"
+    },
+    // NEW: Godowns Master page (spelling matches modulePermissions.js / API)
+    "Gowdowns Master": {
+      "CREATE": "Create godown",
+      "VIEW": "View godowns list",
+      "UPDATE": "Edit godown",
+      "DELETE": "Delete godown"
     }
   },
   "BRANCH STOCK AUDIT": {
@@ -27403,7 +27486,7 @@ const permissionDescriptions = {
       "DELETE": "Delete"
     }
   },
-    "Subdealer Booking": {
+  "Subdealer Booking": {
     "New Booking": {
       "CREATE": "New Booking",
       "VIEW": "View",
@@ -27422,7 +27505,13 @@ const permissionDescriptions = {
       "UPDATE": "Edit challan details",
       "DELETE": "Delete challan records"
     },
-    // 👇 ADD THIS NEW ENTRY
+    // NEW: Subdealer Insurance Download page
+    "Subdealer Insurance Download": {
+      "CREATE": "Download subdealer insurance documents",
+      "VIEW": "View subdealer insurance download page",
+      "UPDATE": "Edit subdealer insurance download details",
+      "DELETE": "Delete subdealer insurance download records"
+    },
     "Subdealer Tax Invoice": {
       "CREATE": "Generate and print Subdealer Vehicle / Add-on Services Tax Invoice",
       "VIEW": "View Subdealer Tax Invoice page and search by chassis number",
@@ -27563,6 +27652,20 @@ const permissionDescriptions = {
       "VIEW": "View service invoices",
       "UPDATE": "Edit invoice details",
       "DELETE": "Delete service invoices"
+    },
+    // NEW: Invoice Day Book page
+    "Invoice Day Book": {
+      "CREATE": "Generate invoice day book reports",
+      "VIEW": "View invoice day book",
+      "UPDATE": "Edit invoice day book settings",
+      "DELETE": "Delete invoice day book records"
+    },
+    // NEW: Invoice Cash Book page
+    "Invoice Cash Book": {
+      "CREATE": "Generate invoice cash book reports",
+      "VIEW": "View invoice cash book",
+      "UPDATE": "Edit invoice cash book settings",
+      "DELETE": "Delete invoice cash book records"
     }
   },
   "HR Management": {
@@ -27581,6 +27684,90 @@ const permissionDescriptions = {
       "VIEW": "View all incentive transactions",
       "UPDATE": "Update transaction status",
       "DELETE": "Delete transaction records"
+    },
+    // NEW: Schemes List page
+    "Schemes List": {
+      "CREATE": "Create incentive scheme",
+      "VIEW": "View schemes list",
+      "UPDATE": "Edit incentive scheme",
+      "DELETE": "Delete incentive scheme"
+    }
+  },
+  "DMS Punching System": {
+    "Interested Vehicles Mapping": {
+      "CREATE": "Create interested vehicles mapping",
+      "VIEW": "View interested vehicles mapping",
+      "UPDATE": "Edit interested vehicles mapping",
+      "DELETE": "Delete interested vehicles mapping"
+    }
+  },
+  // ===== ENQUIRY PUNCH =====
+  "Enquiry Punch": {
+    "Enquiry Punch": {
+      "CREATE": "Create enquiry",
+      "VIEW": "View enquiries",
+      "UPDATE": "Edit enquiry",
+      "DELETE": "Delete enquiry"
+    }
+  },
+  // ===== NEW: AI MASTERS =====
+  "AI Masters": {
+    "RSA Plan": {
+      "CREATE": "Create RSA plan",
+      "VIEW": "View RSA plans",
+      "UPDATE": "Edit RSA plan",
+      "DELETE": "Delete RSA plan"
+    },
+    "Insurance Percentage": {
+      "CREATE": "Create insurance percentage",
+      "VIEW": "View insurance percentages",
+      "UPDATE": "Edit insurance percentage",
+      "DELETE": "Delete insurance percentage"
+    }
+  },
+  // ===== NEW: KYC BUFFER =====
+  "KYC Buffer": {
+    "KYC Settings": {
+      "CREATE": "Create KYC buffer settings",
+      "VIEW": "View KYC settings",
+      "UPDATE": "Edit KYC settings",
+      "DELETE": "Delete KYC settings"
+    },
+    "Grant Buffer": {
+      "CREATE": "Grant KYC buffer",
+      "VIEW": "View granted buffers",
+      "UPDATE": "Edit granted buffer",
+      "DELETE": "Revoke granted buffer"
+    }
+  },
+  // ===== NEW: KYC BULK DOWNLOAD =====
+  "KYC Bulk Download": {
+    "KYC Bulk Download": {
+      "CREATE": "Bulk download KYC documents",
+      "VIEW": "View KYC bulk download page",
+      "UPDATE": "Edit KYC bulk download settings",
+      "DELETE": "Delete KYC bulk download records"
+    }
+  },
+  // ===== NEW: STOCK AUDIT =====
+  "Stock Audit": {
+    "Stock Audit List": {
+      "CREATE": "Create stock audit",
+      "VIEW": "View stock audit list",
+      "UPDATE": "Edit stock audit",
+      "DELETE": "Delete stock audit"
+    }
+  },
+  // ===== NEW: HEADER FEATURES (yes/no toggles for header buttons) =====
+  "Header Features": {
+    "Accelerator OTP": {
+      "VIEW": "Show Accelerator OTP button in header"
+    },
+    "Today's OTP": {
+      "VIEW": "Show Today's OTP button in header"
+    },
+    "Live Insurance": {
+      "VIEW": "Show Live Insurance button in header"
     }
   }
 };
@@ -27609,8 +27796,13 @@ const sidebarStructure = {
       { name: "Stock Transfer", tabs: null },
       { name: "Upload Challan", tabs: null },
       { name: "RTO Chassis", tabs: null },
+      // NEW pages
+      { name: "MIS Only Vehicles", tabs: null },
+      { name: "Advantage TVS Vehicles", tabs: null },
+      { name: "Advantage Model Mapping", tabs: null },
+      { name: "Harita Model Mapping", tabs: null },
       { name: "Stock Availability Dashboard", tabs: null },
-      // NEW: MIS Only Sold page WITH two tabs (ALL + APPROVED)
+      // MIS Only Sold page WITH two tabs (ALL + APPROVED)
       { name: "MIS Only Sold", tabs: ["ALL", "APPROVED"] }
     ],
     availablePermissions: ["CREATE", "UPDATE", "DELETE", "VIEW"]
@@ -27673,7 +27865,9 @@ const sidebarStructure = {
         tabs: ["PENDING VERIFICATION", "VERIFIED PAYMENTS"]
       },
       { name: "Report", tabs: null },
-      { name: "DP Receipt", tabs: null }
+      { name: "DP Receipt", tabs: null },
+      // NEW page
+      { name: "HSRP Bracket Sales Invoice", tabs: null }
     ],
     availablePermissions: ["CREATE", "UPDATE", "DELETE", "VIEW"]
   },
@@ -27683,7 +27877,11 @@ const sidebarStructure = {
       { 
         name: "Insurance Details", 
         tabs: ["PENDING INSURANCE", "COMPLETE INSURANCE", "UPDATE LATER", "INSURANCE RENEWAL"]
-      }
+      },
+      { name: "Download Insurance", tabs: null },
+      { name: "Insurance Issues", tabs: null },
+      // NEW page
+      { name: "AI Insurance Dashboard", tabs: null }
     ],
     availablePermissions: ["CREATE", "UPDATE", "DELETE", "VIEW"]
   },
@@ -27759,7 +27957,13 @@ const sidebarStructure = {
       { name: "Insurance Providers", tabs: null },
       { name: "Brokers", tabs: null },
       { name: "Broker Commission Range", tabs: null },
-      { name: "Vertical Masters", tabs: null }
+      { name: "Vertical Masters", tabs: null },
+      { name: "Stock Auditor List", tabs: null },
+      { name: "Harita Models List", tabs: null },
+      // NEW pages
+      { name: "Scheme List", tabs: null },
+      { name: "Delivery Master", tabs: null },
+      { name: "Gowdowns Master", tabs: null } // spelling matches modulePermissions.js
     ],
     availablePermissions: ["CREATE", "UPDATE", "DELETE", "VIEW"]
   },
@@ -27809,7 +28013,7 @@ const sidebarStructure = {
     ],
     availablePermissions: ["CREATE", "UPDATE", "DELETE", "VIEW"]
   },
-    "Subdealer Booking": {
+  "Subdealer Booking": {
     pages: [
       { name: "New Booking", tabs: null },
       { 
@@ -27817,7 +28021,8 @@ const sidebarStructure = {
         tabs: ["PENDING APPROVALS", "APPROVED", "PENDING ALLOCATED", "ALLOCATED"]
       },
       { name: "Delivery Challan", tabs: null },
-      // 👇 ADD THIS NEW PAGE
+      // NEW page
+      { name: "Subdealer Insurance Download", tabs: null },
       { name: "Subdealer Tax Invoice", tabs: null }
     ],
     availablePermissions: ["CREATE", "UPDATE", "DELETE", "VIEW"]
@@ -27891,7 +28096,10 @@ const sidebarStructure = {
     pages: [
       { name: "Parts List", tabs: null },
       { name: "Labour List", tabs: null },
-      { name: "Invoice List", tabs: null }
+      { name: "Invoice List", tabs: null },
+      // NEW pages
+      { name: "Invoice Day Book", tabs: null },
+      { name: "Invoice Cash Book", tabs: null }
     ],
     availablePermissions: ["CREATE", "UPDATE", "DELETE", "VIEW"]
   },
@@ -27899,9 +28107,64 @@ const sidebarStructure = {
     pages: [
       { name: "Incentives List", tabs: null },
       { name: "Apply Incentive", tabs: null },
-      { name: "Incentive Transactions", tabs: null }
+      { name: "Incentive Transactions", tabs: null },
+      // NEW page
+      { name: "Schemes List", tabs: null }
     ],
     availablePermissions: ["CREATE", "UPDATE", "DELETE", "VIEW"]
+  },
+  "DMS Punching System": {
+    pages: [
+      { name: "Interested Vehicles Mapping", tabs: null }
+    ],
+    availablePermissions: ["CREATE", "UPDATE", "DELETE", "VIEW"]
+  },
+  // ===== ENQUIRY PUNCH =====
+  "Enquiry Punch": {
+    pages: [
+      { name: "Enquiry Punch", tabs: null }
+    ],
+    availablePermissions: ["CREATE", "UPDATE", "DELETE", "VIEW"]
+  },
+  // ===== NEW: AI MASTERS =====
+  "AI Masters": {
+    pages: [
+      { name: "RSA Plan", tabs: null },
+      { name: "Insurance Percentage", tabs: null }
+    ],
+    availablePermissions: ["CREATE", "UPDATE", "DELETE", "VIEW"]
+  },
+  // ===== NEW: KYC BUFFER =====
+  "KYC Buffer": {
+    pages: [
+      { name: "KYC Settings", tabs: null },
+      { name: "Grant Buffer", tabs: null }
+    ],
+    availablePermissions: ["CREATE", "UPDATE", "DELETE", "VIEW"]
+  },
+  // ===== NEW: KYC BULK DOWNLOAD =====
+  "KYC Bulk Download": {
+    pages: [
+      { name: "KYC Bulk Download", tabs: null }
+    ],
+    availablePermissions: ["CREATE", "UPDATE", "DELETE", "VIEW"]
+  },
+  // ===== NEW: STOCK AUDIT =====
+  "Stock Audit": {
+    pages: [
+      { name: "Stock Audit List", tabs: null }
+    ],
+    availablePermissions: ["CREATE", "UPDATE", "DELETE", "VIEW"]
+  },
+  // ===== NEW: HEADER FEATURES =====
+  // Header buttons are yes/no toggles, so only VIEW applies
+  "Header Features": {
+    pages: [
+      { name: "Accelerator OTP", tabs: null },
+      { name: "Today's OTP", tabs: null },
+      { name: "Live Insurance", tabs: null }
+    ],
+    availablePermissions: ["VIEW"]
   }
 };
 
@@ -27933,7 +28196,16 @@ const moduleNameMap = {
   // ===== NEW MODULES MAPPINGS =====
   "IDT": ["STOCK MOVEMENT", "STOCK_MOVEMENT"],
   "Service Management": ["SERVICE MANAGEMENT", "SERVICE_MANAGEMENT"],
-  "HR Management": ["HR MANAGEMENT", "HR_MANAGEMENT"]
+  "DMS Punching System": ["DMS PUNCHING SYSTEM", "DMS_PUNCHING_SYSTEM"],
+  // Enquiry Punch
+  "Enquiry Punch": ["ENQUIRY PUNCH", "ENQUIRY_PUNCH"],
+  "HR Management": ["HR MANAGEMENT", "HR_MANAGEMENT"],
+  // NEW: AI Masters, KYC Buffer, KYC Bulk Download, Stock Audit, Header Features
+  "AI Masters": ["AI MASTERS", "AI_MASTERS"],
+  "KYC Buffer": ["KYC BUFFER", "KYC_BUFFER"],
+  "KYC Bulk Download": ["KYC BULK DOWNLOAD", "KYC_BULK_DOWNLOAD"],
+  "Stock Audit": ["STOCK AUDIT", "STOCK_AUDIT"],
+  "Header Features": ["HEADER FEATURES", "HEADER_FEATURES"]
 };
 
 // Helper to get permission description
@@ -29028,46 +29300,46 @@ function AddUser() {
     }
   };
 
- // Get all tab permissions that exist in API for a page
-const getAvailableTabsForPage = (mainHeader, page) => {
-  try {
-    const apiModuleNames = moduleNameMap[mainHeader];
-    if (!apiModuleNames || !apiModuleNames.length) return [];
-    
-    const tabs = new Set();
-    permissionsList.forEach(perm => {
-      if (apiModuleNames.some(apiModuleName => 
-        perm.module.toUpperCase() === apiModuleName.toUpperCase()
-      ) && 
-      perm.page === page && 
-      perm.tab) {
-        tabs.add(perm.tab);
-      }
-    });
-    
-    // Also check sidebar structure for any tabs defined there
-    const pageConfig = sidebarStructure[mainHeader]?.pages?.find(p => p.name === page);
-    if (pageConfig?.tabs) {
-      pageConfig.tabs.forEach(tab => {
-        // For Insurance Renewal, always show it if it's defined in sidebar
-        if (mainHeader === "Insurance" && page === "Insurance Details" && 
-            (tab === "INSURANCE RENEWAL" || tab === "INSURANCE_RENEWAL")) {
-          tabs.add(tab);
-        }
-        // For MIS Only Sold, always show the ALL and APPROVED tabs if defined in sidebar
-        if (mainHeader === "Purchase" && page === "MIS Only Sold" && 
-            (tab === "ALL" || tab === "APPROVED")) {
-          tabs.add(tab);
+  // Get all tab permissions that exist in API for a page
+  const getAvailableTabsForPage = (mainHeader, page) => {
+    try {
+      const apiModuleNames = moduleNameMap[mainHeader];
+      if (!apiModuleNames || !apiModuleNames.length) return [];
+      
+      const tabs = new Set();
+      permissionsList.forEach(perm => {
+        if (apiModuleNames.some(apiModuleName => 
+          perm.module.toUpperCase() === apiModuleName.toUpperCase()
+        ) && 
+        perm.page === page && 
+        perm.tab) {
+          tabs.add(perm.tab);
         }
       });
+      
+      // Also check sidebar structure for any tabs defined there
+      const pageConfig = sidebarStructure[mainHeader]?.pages?.find(p => p.name === page);
+      if (pageConfig?.tabs) {
+        pageConfig.tabs.forEach(tab => {
+          // For Insurance Renewal, always show it if it's defined in sidebar
+          if (mainHeader === "Insurance" && page === "Insurance Details" && 
+              (tab === "INSURANCE RENEWAL" || tab === "INSURANCE_RENEWAL")) {
+            tabs.add(tab);
+          }
+          // For MIS Only Sold, always show the ALL and APPROVED tabs if defined in sidebar
+          if (mainHeader === "Purchase" && page === "MIS Only Sold" && 
+              (tab === "ALL" || tab === "APPROVED")) {
+            tabs.add(tab);
+          }
+        });
+      }
+      
+      return Array.from(tabs);
+    } catch (error) {
+      console.error('Error getting available tabs:', error);
+      return [];
     }
-    
-    return Array.from(tabs);
-  } catch (error) {
-    console.error('Error getting available tabs:', error);
-    return [];
-  }
-};
+  };
 
   // Handle page permission change
   const handlePagePermissionChange = (mainHeader, page, permissionType, value) => {
