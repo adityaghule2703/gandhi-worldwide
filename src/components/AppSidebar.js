@@ -1,4 +1,4 @@
-import logo1 from 'src/assets/images/logo1.png'
+import logo1 from 'src/assets/images/softcrowd-logo-new.png'
 import React, { useEffect, useState } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import {
@@ -16,21 +16,20 @@ const AppSidebar = () => {
   const dispatch = useDispatch()
   const unfoldable = useSelector((state) => state.sidebarUnfoldable)
   const sidebarShow = useSelector((state) => state.sidebarShow)
-  const { permissions, loading, user, refreshPermissions } = useAuth()
-  
+  const { permissions, loading, user, me, refreshPermissions } = useAuth()
+
   const [refreshKey, setRefreshKey] = useState(0)
-  
 
   useEffect(() => {
     const handlePermissionUpdate = () => {
       console.log('Sidebar: Permission update event received')
-      refreshPermissions() 
-      setRefreshKey(prev => prev + 1)
+      refreshPermissions()
+      setRefreshKey((prev) => prev + 1)
     }
 
     const handleSidebarRefresh = () => {
       console.log('Sidebar: Sidebar refresh event received')
-      setRefreshKey(prev => prev + 1)
+      setRefreshKey((prev) => prev + 1)
     }
 
     window.addEventListener('permissionsUpdated', handlePermissionUpdate)
@@ -42,15 +41,19 @@ const AppSidebar = () => {
     }
   }, [refreshPermissions])
 
-  const navItems = getNav(permissions)
+  // Pass full /auth/me data (me) as second argument for subscription gating
+  const navItems = getNav(permissions, me)
 
   if (loading) {
     return (
-      <div className="d-flex justify-content-center align-items-center" style={{ 
-        width: '250px', 
-        height: '100vh',
-        backgroundColor: '#2f4050'
-      }}>
+      <div
+        className="d-flex justify-content-center align-items-center"
+        style={{
+          width: '250px',
+          height: '100vh',
+          backgroundColor: '#2f4050',
+        }}
+      >
         <CSpinner color="light" />
       </div>
     )
@@ -70,7 +73,7 @@ const AppSidebar = () => {
     >
       <CSidebarHeader className="border-bottom">
         <CSidebarBrand to="/">
-          <img src={logo1} height={32} alt='Gandhi TVS'></img>
+          <img src={logo1} height={32} alt="Gandhi TVS"></img>
         </CSidebarBrand>
         <CCloseButton
           className="d-lg-none"
@@ -79,15 +82,6 @@ const AppSidebar = () => {
         />
       </CSidebarHeader>
 
-      {/* <div className="sidebar-user-info p-3 border-bottom">
-        <div className="d-flex flex-column">
-          <h6 className="mb-1 text-white">{user?.name || 'User'}</h6>
-          <small className="text-muted">
-            {user?.roles?.[0]?.name || 'No Role'} • {user?.branch?.name || 'No Branch'}
-          </small>
-        </div>
-      </div>
-       */}
       <AppSidebarNav items={navItems} key={`nav-${refreshKey}`} />
     </CSidebar>
   )

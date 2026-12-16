@@ -84,7 +84,7 @@
 //   const [searchQuery, setSearchQuery] = useState('');
 //   const [filteredCount, setFilteredCount] = useState(0);
   
-//   const baseURL = 'https://gmplmis.com/dealership-api';
+//   const baseURL = 'https://gandhitvs.in/dealership-management';
 //   const { permissions } = useAuth();
   
 //   // Page-level permission checks - Using INSURANCE module
@@ -723,7 +723,7 @@ const DownloadInsurance = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [filteredCount, setFilteredCount] = useState(0);
   
-  const baseURL = 'https://gmplmis.com/dealership-api';
+  const baseURL = 'https://gandhitvs.in/dealership-management';
   const { permissions } = useAuth();
   
   // Page-level permission check - Download Insurance page

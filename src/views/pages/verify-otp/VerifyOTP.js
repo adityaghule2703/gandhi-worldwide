@@ -613,7 +613,7 @@
   
 // //   const navigate = useNavigate()
 // //   const { login } = useAuth()
-// //   const API_BASE_URL = 'https://gmplmis.com/dealership-api/api/v1'
+// //   const API_BASE_URL = 'https://gandhitvs.in/dealership-management/api/v1'
 
 // //   // Fetch wallpaper on component mount
 // //   useEffect(() => {
@@ -993,7 +993,7 @@
 //   const [imageLoading, setImageLoading] = useState(true);
 //   const navigate = useNavigate();
 //   const { login } = useAuth();
-//   const baseURL = 'https://gmplmis.com/dealership-api/api/v1';
+//   const baseURL = 'https://gandhitvs.in/dealership-management/api/v1';
 
 //   // Fetch active wallpaper on component mount
 //   useEffect(() => {
@@ -1363,7 +1363,7 @@ import {
 } from '@coreui/react'
 import CIcon from '@coreui/icons-react'
 import { cilLockLocked } from '@coreui/icons'
-import logo from '../../../assets/images/logo.png'
+import logo from '../../../assets/images/softcrowd-logo-new.png'
 import axios from 'axios'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from 'src/context/AuthContext'
@@ -1376,7 +1376,7 @@ const VerifyOTP = () => {
   const [imageLoading, setImageLoading] = useState(true);
   const navigate = useNavigate();
   const { login } = useAuth();
-  const baseURL = 'https://gmplmis.com/dealership-api/api/v1';
+  const baseURL = 'https://gandhitvs.in/dealership-management/api/v1';
 
   // Fetch active wallpaper on component mount
   useEffect(() => {
@@ -1615,7 +1615,7 @@ const VerifyOTP = () => {
                 alt="Company Logo"
                 style={{ maxWidth: '450px', marginTop: '50px' }}
               />
-              <h1 className="display-4 fw-bold">Gandhi TVS</h1>
+              <h1 className="display-4 fw-bold"></h1>
               <p className="lead">Welcome to our platform</p>
             </div>
           </CCol>
@@ -1770,7 +1770,7 @@ export default VerifyOTP
 //   const [imageLoading, setImageLoading] = useState(true);
 //   const navigate = useNavigate();
 //   const { login } = useAuth();
-//   const baseURL = 'https://gmplmis.com/dealership-api/api/v1';
+//   const baseURL = 'https://gandhitvs.in/dealership-management/api/v1';
 
 //   // Fetch active wallpaper on component mount
 //   useEffect(() => {

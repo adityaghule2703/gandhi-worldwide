@@ -83,18 +83,18 @@ $ yarn install
 ### Basic usage
 
 ``` bash
-# dev server with hot reload at https://gmplmis.com/dealership-api
+# dev server with hot reload at https://gandhitvs.in/dealership-management
 $ npm start 
 ```
 
 or 
 
 ``` bash
-# dev server with hot reload at https://gmplmis.com/dealership-api
+# dev server with hot reload at https://gandhitvs.in/dealership-management
 $ yarn start
 ```
 
-Navigate to [https://gmplmis.com/dealership-api](https://gmplmis.com/dealership-api). The app will automatically reload if you change any of the source files.
+Navigate to [https://gandhitvs.in/dealership-management](https://gandhitvs.in/dealership-management). The app will automatically reload if you change any of the source files.
 
 #### Build
 

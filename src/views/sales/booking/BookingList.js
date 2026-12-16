@@ -878,7 +878,7 @@
 //     const canUploadKyc = () => [canUploadKycInPendingApprovals, canUploadKycInApprovedTab, false, canUploadKycInAllocatedTab, canUploadKycInRejectedDiscount][tabIndex] ?? false;
 //     const canUploadFin = () => [canUploadFinanceInPendingApprovals, canUploadFinanceInApprovedTab, false, canUploadFinanceInAllocatedTab, canUploadFinanceInRejectedDiscount][tabIndex] ?? false;
 //     const canEditThis  = () => tabIndex === 0 ? canEditInPendingApprovalsTab : tabIndex === 4 ? canEditInRejectedDiscountTab : false;
-//     const getDocumentUrl = path => `https://gmplmis.com/dealership-api/api/v1/uploads${path}`;
+//     const getDocumentUrl = path => `https://gandhitvs.in/dealership-management/api/v1/uploads${path}`;
 
 //     // ── Cancellation tabs ────────────────────────────────────────────────────
 //     if (tabIndex === TAB.CANCELLED || tabIndex === TAB.REJECTED_CANCELLED) {
@@ -2443,7 +2443,7 @@
 //     if (!path) return '';
 //     const idx = path.indexOf('/uploads');
 //     const rel = idx !== -1 ? path.slice(idx) : path;
-//     return `https://gmplmis.com/dealership-api/api/v1${rel}`;
+//     return `https://gandhitvs.in/dealership-management/api/v1${rel}`;
 //   };
 
 //   // ═══════════════════════════════════════════════════════════════════════════
@@ -2655,7 +2655,7 @@
 //     const canUploadKyc = () => [canUploadKycInPendingApprovals, canUploadKycInApprovedTab, false, canUploadKycInAllocatedTab, canUploadKycInRejectedDiscount][tabIndex] ?? false;
 //     const canUploadFin = () => [canUploadFinanceInPendingApprovals, canUploadFinanceInApprovedTab, false, canUploadFinanceInAllocatedTab, canUploadFinanceInRejectedDiscount][tabIndex] ?? false;
 //     const canEditThis  = () => tabIndex === 0 ? canEditInPendingApprovalsTab : tabIndex === 4 ? canEditInRejectedDiscountTab : false;
-//     const getDocumentUrl = path => `https://gmplmis.com/dealership-api/api/v1/uploads${path}`;
+//     const getDocumentUrl = path => `https://gandhitvs.in/dealership-management/api/v1/uploads${path}`;
 
 //     // ── Cancellation tabs ────────────────────────────────────────────────────
 //     if (tabIndex === TAB.CANCELLED || tabIndex === TAB.REJECTED_CANCELLED) {
@@ -4669,7 +4669,7 @@ const BookingList = () => {
     if (!path) return '';
     const idx = path.indexOf('/uploads');
     const rel = idx !== -1 ? path.slice(idx) : path;
-    return `https://gmplmis.com/dealership-api/api/v1${rel}`;
+    return `https://gandhitvs.in/dealership-management/api/v1${rel}`;
   };
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -4825,7 +4825,7 @@ const BookingList = () => {
     const canUploadKyc = () => [canUploadKycInPendingApprovals, canUploadKycInApprovedTab, false, canUploadKycInAllocatedTab, canUploadKycInRejectedDiscount][tabIndex] ?? false;
     const canUploadFin = () => [canUploadFinanceInPendingApprovals, canUploadFinanceInApprovedTab, false, canUploadFinanceInAllocatedTab, canUploadFinanceInRejectedDiscount][tabIndex] ?? false;
     const canEditThis  = () => tabIndex === 0 ? canEditInPendingApprovalsTab : tabIndex === 4 ? canEditInRejectedDiscountTab : false;
-    const getDocumentUrl = path => `https://gmplmis.com/dealership-api/api/v1/uploads${path}`;
+    const getDocumentUrl = path => `https://gandhitvs.in/dealership-management/api/v1/uploads${path}`;
 
     if (tabIndex === TAB.CANCELLED || tabIndex === TAB.REJECTED_CANCELLED) {
       const raw      = tabIndex === TAB.CANCELLED ? cancelledPendingData : cancelledRejectedData;
@@ -6638,7 +6638,7 @@ export default BookingList;
 //     const canUploadKyc = () => [canUploadKycInPendingApprovals, canUploadKycInApprovedTab, false, canUploadKycInAllocatedTab, canUploadKycInRejectedDiscount][tabIndex] ?? false;
 //     const canUploadFin = () => [canUploadFinanceInPendingApprovals, canUploadFinanceInApprovedTab, false, canUploadFinanceInAllocatedTab, canUploadFinanceInRejectedDiscount][tabIndex] ?? false;
 //     const canEditThis  = () => tabIndex === 0 ? canEditInPendingApprovalsTab : tabIndex === 4 ? canEditInRejectedDiscountTab : false;
-//     const getDocumentUrl = path => `https://gmplmis.com/dealership-api/api/v1/uploads${path}`;
+//     const getDocumentUrl = path => `https://gandhitvs.in/dealership-management/api/v1/uploads${path}`;
 
 //     // ── Cancellation tabs ────────────────────────────────────────────────────
 //     if (tabIndex === TAB.CANCELLED || tabIndex === TAB.REJECTED_CANCELLED) {
@@ -8094,7 +8094,7 @@ export default BookingList;
 //     const canUploadKyc = () => [canUploadKycInPendingApprovals, canUploadKycInApprovedTab, false, canUploadKycInAllocatedTab, canUploadKycInRejectedDiscount][tabIndex] ?? false;
 //     const canUploadFin = () => [canUploadFinanceInPendingApprovals, canUploadFinanceInApprovedTab, false, canUploadFinanceInAllocatedTab, canUploadFinanceInRejectedDiscount][tabIndex] ?? false;
 //     const canEditThis  = () => tabIndex === 0 ? canEditInPendingApprovalsTab : tabIndex === 4 ? canEditInRejectedDiscountTab : false;
-//     const getDocumentUrl = path => `https://gmplmis.com/dealership-api/api/v1/uploads${path}`;
+//     const getDocumentUrl = path => `https://gandhitvs.in/dealership-management/api/v1/uploads${path}`;
 
 //     // ── Cancellation tabs ────────────────────────────────────────────────────
 //     if (tabIndex === TAB.CANCELLED || tabIndex === TAB.REJECTED_CANCELLED) {

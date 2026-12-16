@@ -727,7 +727,7 @@
 // //   const [wallpaperLoading, setWallpaperLoading] = useState(true)
 
 // //   const navigate = useNavigate()
-// //   const API_BASE_URL = 'https://gmplmis.com/dealership-api/api/v1'
+// //   const API_BASE_URL = 'https://gandhitvs.in/dealership-management/api/v1'
 
 // //   // Fetch wallpaper on component mount
 // //   useEffect(() => {
@@ -1105,7 +1105,7 @@ import {
 } from '@coreui/react'
 import CIcon from '@coreui/icons-react'
 import { cilEnvelopeClosed, cilPhone } from '@coreui/icons'
-import logo from '../../../assets/images/logo.png'
+import logo from '../../../assets/images/softcrowd-logo-new.png'
 import axios from 'axios'
 import { useNavigate } from 'react-router-dom'
 import './login.css'
@@ -1124,7 +1124,7 @@ const Login = () => {
   const [imageLoading, setImageLoading] = useState(true)
 
   const navigate = useNavigate()
-  const baseURL = 'https://gmplmis.com/dealership-api/api/v1'
+  const baseURL = 'https://gandhitvs.in/dealership-management/api/v1'
 
   // Fetch active wallpaper on component mount
   useEffect(() => {
@@ -1322,8 +1322,8 @@ const Login = () => {
                 alt="Company Logo"
                 style={{ maxWidth: '450px', marginTop: '50px' }}
               />
-              <h1 className="display-4 fw-bold">Gandhi TVS</h1>
-              <p className="lead">Welcome to our Gandhi TVS</p>
+             
+              <p className="lead">Welcome to our Dealership Management</p>
             </div>
           </CCol>
 
@@ -1530,7 +1530,7 @@ export default Login
 //   const [imageLoading, setImageLoading] = useState(true)
 
 //   const navigate = useNavigate()
-//   const baseURL = 'https://gmplmis.com/dealership-api/api/v1'
+//   const baseURL = 'https://gandhitvs.in/dealership-management/api/v1'
 
 //   // Fetch active wallpaper on component mount
 //   useEffect(() => {
