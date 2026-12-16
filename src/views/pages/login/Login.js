@@ -1104,7 +1104,7 @@ import {
   CTabPane,
 } from '@coreui/react'
 import CIcon from '@coreui/icons-react'
-import { cilEnvelopeClosed, cilPhone } from '@coreui/icons'
+import { cilEnvelopeClosed, cilPhone, cilBuilding } from '@coreui/icons'
 import logo from '../../../assets/images/softcrowd-logo-new.png'
 import axios from 'axios'
 import { useNavigate } from 'react-router-dom'
@@ -1118,8 +1118,10 @@ const Login = () => {
   const [success, setSuccess] = useState('')
   const [mobile, setMobile] = useState('')
   const [email, setEmail] = useState('')
+  const [tenantCode, setTenantCode] = useState('')
   const [mobileError, setMobileError] = useState('')
   const [emailError, setEmailError] = useState('')
+  const [tenantError, setTenantError] = useState('')
   const [backgroundImage, setBackgroundImage] = useState('')
   const [imageLoading, setImageLoading] = useState(true)
 
@@ -1164,6 +1166,14 @@ const Login = () => {
     .email('Invalid email address')
     .required('Email is required')
 
+  const tenantSchema = Yup.string()
+    .trim()
+    .required('Tenant code is required')
+    .matches(
+      /^[A-Za-z0-9-_]+$/,
+      'Tenant code can only contain letters, numbers, hyphens and underscores',
+    )
+
   const validateMobile = (value) => {
     try {
       mobileSchema.validateSync(value)
@@ -1186,6 +1196,17 @@ const Login = () => {
     }
   }
 
+  const validateTenant = (value) => {
+    try {
+      tenantSchema.validateSync(value)
+      setTenantError('')
+      return true
+    } catch (error) {
+      setTenantError(error.message)
+      return false
+    }
+  }
+
   const handleMobileChange = (e) => {
     const value = e.target.value.replace(/[^0-9]/g, '')
     setMobile(value)
@@ -1198,25 +1219,44 @@ const Login = () => {
     if (value) validateEmail(value)
   }
 
+  const handleTenantChange = (e) => {
+    const value = e.target.value.toUpperCase()
+    setTenantCode(value)
+    if (value) validateTenant(value)
+  }
+
   const handleMobileLogin = async (e) => {
     e.preventDefault()
     setError('')
     setSuccess('')
 
-    if (!validateMobile(mobile)) {
+    const isTenantValid = validateTenant(tenantCode)
+    const isMobileValid = validateMobile(mobile)
+
+    if (!isTenantValid || !isMobileValid) {
       return
     }
 
     setLoading(true)
     try {
-      const response = await axios.post(`${baseURL}/auth/request-otp`, {
-        login: mobile,
-        otpMethod: 'SMS',
-      })
+      const response = await axios.post(
+        `${baseURL}/auth/request-otp`,
+        {
+          login: mobile,
+          otpMethod: 'SMS',
+        },
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'x-tenant-code': tenantCode.trim(),
+          },
+        },
+      )
 
       if (response.data.success) {
         localStorage.setItem('login', mobile)
         localStorage.setItem('otpMethod', 'SMS')
+        localStorage.setItem('tenantCode', tenantCode.trim())
         // ✅ Flag so AppHeader auto-opens notifications after login
         localStorage.setItem('openNotificationsAfterLogin', 'true')
         setSuccess('OTP sent successfully to your mobile number!')
@@ -1238,20 +1278,33 @@ const Login = () => {
     setError('')
     setSuccess('')
 
-    if (!validateEmail(email)) {
+    const isTenantValid = validateTenant(tenantCode)
+    const isEmailValid = validateEmail(email)
+
+    if (!isTenantValid || !isEmailValid) {
       return
     }
 
     setLoading(true)
     try {
-      const response = await axios.post(`${baseURL}/auth/request-otp`, {
-        login: email,
-        otpMethod: 'EMAIL',
-      })
+      const response = await axios.post(
+        `${baseURL}/auth/request-otp`,
+        {
+          login: email,
+          otpMethod: 'EMAIL',
+        },
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'x-tenant-code': tenantCode.trim(),
+          },
+        },
+      )
 
       if (response.data.success) {
         localStorage.setItem('login', email)
         localStorage.setItem('otpMethod', 'EMAIL')
+        localStorage.setItem('tenantCode', tenantCode.trim())
         // ✅ Flag so AppHeader auto-opens notifications after login
         localStorage.setItem('openNotificationsAfterLogin', 'true')
         setSuccess('OTP sent successfully to your email!')
@@ -1294,7 +1347,7 @@ const Login = () => {
       className="min-vh-100 d-flex flex-row align-items-center"
       style={{
         backgroundImage: `url(${backgroundImage})`,
-        backgroundSize: '100% 100%', // This stretches the image to full width and height
+        backgroundSize: '100% 100%',
         backgroundPosition: 'center',
         backgroundRepeat: 'no-repeat',
         transition: 'background-image 0.5s ease-in-out',
@@ -1322,7 +1375,7 @@ const Login = () => {
                 alt="Company Logo"
                 style={{ maxWidth: '450px', marginTop: '50px' }}
               />
-             
+
               <p className="lead">Welcome to our Dealership Management</p>
             </div>
           </CCol>
@@ -1334,7 +1387,28 @@ const Login = () => {
                 style={{ backgroundColor: 'rgba(255, 255, 255, 0.95)' }}
               >
                 <CCardBody>
-                  <p className="text-center">Sign in to start your session Login</p>
+                  <p className="text-center">
+                    Sign in to start your session Login
+                  </p>
+
+                  {/* Tenant Code - required for all requests */}
+                  <CInputGroup className="mb-2">
+                    <CInputGroupText>
+                      <CIcon icon={cilBuilding} />
+                    </CInputGroupText>
+                    <CFormInput
+                      type="text"
+                      name="tenantCode"
+                      placeholder="Tenant Code (e.g. TEN-LEGACY)"
+                      value={tenantCode}
+                      onChange={handleTenantChange}
+                      onBlur={() => validateTenant(tenantCode)}
+                      required
+                    />
+                  </CInputGroup>
+                  {tenantError && (
+                    <div className="text-danger small mb-3">{tenantError}</div>
+                  )}
 
                   <CNav variant="tabs" className="mb-3">
                     <CNavItem className="login-tab-item">
@@ -1387,7 +1461,9 @@ const Login = () => {
                           />
                         </CInputGroup>
                         {mobileError && (
-                          <div className="text-danger small mb-3">{mobileError}</div>
+                          <div className="text-danger small mb-3">
+                            {mobileError}
+                          </div>
                         )}
 
                         <CRow className="text-end mt-3">
@@ -1395,7 +1471,13 @@ const Login = () => {
                             <CButton
                               className="px-4 login-button mb-2"
                               type="submit"
-                              disabled={loading || !mobile || mobileError}
+                              disabled={
+                                loading ||
+                                !mobile ||
+                                !tenantCode ||
+                                mobileError ||
+                                tenantError
+                              }
                             >
                               {loading ? (
                                 <>
@@ -1433,7 +1515,9 @@ const Login = () => {
                           />
                         </CInputGroup>
                         {emailError && (
-                          <div className="text-danger small mb-3">{emailError}</div>
+                          <div className="text-danger small mb-3">
+                            {emailError}
+                          </div>
                         )}
 
                         <CRow className="text-end mt-3">
@@ -1441,7 +1525,13 @@ const Login = () => {
                             <CButton
                               className="px-4 login-button"
                               type="submit"
-                              disabled={loading || !email || emailError}
+                              disabled={
+                                loading ||
+                                !email ||
+                                !tenantCode ||
+                                emailError ||
+                                tenantError
+                              }
                             >
                               {loading ? (
                                 <>

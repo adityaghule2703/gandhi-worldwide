@@ -472,6 +472,10 @@ const BranchList = () => {
       showError('You do not have permission to create locations');
       return;
     }
+    if (data.length > 0) {
+      showError('A branch already exists. Only one branch can be created.');
+      return;
+    }
     navigate('/branch/add-branch');
   };
 
@@ -512,7 +516,7 @@ const BranchList = () => {
       <CCard className='table-container mt-4'>
         <CCardHeader className='card-header d-flex justify-content-between align-items-center'>
           <div>
-            {canCreateLocation && (
+            {canCreateLocation && data.length === 0 && (
               <CButton 
                 size="sm" 
                 className="action-btn me-1"

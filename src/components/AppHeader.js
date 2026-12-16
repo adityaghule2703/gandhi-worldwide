@@ -2621,14 +2621,9 @@ import {
   CModalTitle,
   CModalBody,
   CModalFooter,
-  CButton,
   CBadge,
   CSpinner,
   CAlert,
-  CFormInput,
-  CForm,
-  CInputGroup,
-  CInputGroupText,
 } from '@coreui/react'
 import CIcon from '@coreui/icons-react'
 import {
@@ -2638,18 +2633,12 @@ import {
   cilX,
   cilShieldAlt,
   cilInfo,
-  cilLockLocked,
-  cilPlus,
   cilReload,
-  cilList,
   cilWarning,
   cilCheck,
   cilEnvelopeOpen,
   cilCalendar,
   cilUser,
-  cilBookmark,
-  cilClock,
-  cilBan,
   cilCart,
   cilDescription,
 } from '@coreui/icons'
@@ -2657,7 +2646,6 @@ import {
 import { AppBreadcrumb } from './index'
 import { AppHeaderDropdown } from './header/index'
 
-import InsuranceLive from '../views/insurance/insurance-live/InsuranceLive'
 import axiosInstance from '../axiosInstance'
 
 /* ─── Permission utilities (StockList pattern) ─────────────────── */
@@ -2767,43 +2755,9 @@ const AppHeader = () => {
   const [notificationModal, setNotificationModal] = useState(false)
   const [unreadCount, setUnreadCount] = useState(0)
   const [activeTab, setActiveTab] = useState('ALL')
-  /**
-   * Cache structure:
-   * {
-   *   [tabKey]: {
-   *     items: [],
-   *     page: 1,
-   *     hasMore: false,
-   *     loading: false,
-   *     error: null,
-   *     loaded: false,
-   *   }
-   * }
-   */
   const [tabCache, setTabCache] = useState({})
   const [markingAll, setMarkingAll] = useState(false)
   const [expandedId, setExpandedId] = useState(null)
-
-  /* Insurance Live states */
-  const [insuranceModal, setInsuranceModal] = useState(false)
-
-  /* OTP states */
-  const [otpModal, setOtpModal] = useState(false)
-  const [otpData, setOtpData] = useState(null)
-  const [otpLoading, setOtpLoading] = useState(false)
-  const [otpError, setOtpError] = useState(null)
-  const [otpCode, setOtpCode] = useState('')
-  const [otpSuccess, setOtpSuccess] = useState(null)
-  const [isCreatingOtp, setIsCreatingOtp] = useState(false)
-
-  /* Accelerator OTP states */
-  const [accOtpModal, setAccOtpModal] = useState(false)
-  const [accOtpData, setAccOtpData] = useState(null)
-  const [accOtpLoading, setAccOtpLoading] = useState(false)
-  const [accOtpError, setAccOtpError] = useState(null)
-  const [accOtpCode, setAccOtpCode] = useState('')
-  const [accOtpSuccess, setAccOtpSuccess] = useState(null)
-  const [isSavingAccOtp, setIsSavingAccOtp] = useState(false)
 
   const activeCache = tabCache[activeTab] || {
     items: [],
@@ -2857,10 +2811,8 @@ const AppHeader = () => {
 
       if (response.data.success) {
         const data = response.data.data || {}
-
         let incoming = data.notifications || []
 
-        // Specific booking APIs return bookings[] instead of notifications[]
         if (Array.isArray(data.bookings)) {
           const meta = data.meta || {}
 
@@ -2918,7 +2870,6 @@ const AppHeader = () => {
       }
     } catch (err) {
       console.error('Error fetching notifications:', err)
-
       setTabCache((prev) => ({
         ...prev,
         [tabKey]: {
@@ -3012,122 +2963,6 @@ const AppHeader = () => {
     fetchByType(activeTab, 1, false)
   }
 
-  /* ─── OTP handlers (guarded) ───────────────────────────────── */
-  const handleOtpClick = () => {
-    if (!hasTodaysOtp) return
-    setOtpModal(true)
-    fetchOtps()
-  }
-
-  const fetchOtps = async () => {
-    setOtpLoading(true)
-    setOtpError(null)
-    try {
-      const response = await axiosInstance.get('/otp')
-      if (response.data.status === 'success') {
-        setOtpData(response.data.data)
-        setOtpSuccess(null)
-      } else {
-        setOtpError('Failed to fetch OTP')
-      }
-    } catch (err) {
-      setOtpError('Error fetching OTP')
-      console.error('Error fetching OTP:', err)
-    } finally {
-      setOtpLoading(false)
-    }
-  }
-
-  const createOtp = async () => {
-    if (!otpCode.trim()) {
-      setOtpError('Please enter an OTP code')
-      return
-    }
-
-    setIsCreatingOtp(true)
-    setOtpError(null)
-    setOtpSuccess(null)
-
-    try {
-      const response = await axiosInstance.post('/otp', { code: otpCode })
-      if (response.data.status === 'success') {
-        setOtpSuccess('OTP created successfully!')
-        setOtpCode('')
-        await fetchOtps()
-        setTimeout(() => setOtpSuccess(null), 3000)
-      } else {
-        setOtpError('Failed to create OTP')
-      }
-    } catch (err) {
-      setOtpError('Error creating OTP')
-      console.error('Error creating OTP:', err)
-    } finally {
-      setIsCreatingOtp(false)
-    }
-  }
-
-  /* ─── Accelerator OTP handlers (guarded) ───────────────────── */
-  const handleAccOtpClick = () => {
-    if (!hasAcceleratorOtp) return
-    setAccOtpModal(true)
-    fetchAccOtps()
-  }
-
-  const fetchAccOtps = async () => {
-    setAccOtpLoading(true)
-    setAccOtpError(null)
-    try {
-      const response = await axiosInstance.get('/dms-otp')
-      if (response.data.status === 'success') {
-        setAccOtpData(response.data.data)
-        setAccOtpSuccess(null)
-      } else {
-        setAccOtpError('Failed to fetch Accelerator OTP')
-      }
-    } catch (err) {
-      setAccOtpError('Error fetching Accelerator OTP')
-      console.error('Error fetching Accelerator OTP:', err)
-    } finally {
-      setAccOtpLoading(false)
-    }
-  }
-
-  const saveAccOtp = async () => {
-    if (!accOtpCode.trim()) {
-      setAccOtpError('Please enter an Accelerator OTP code')
-      return
-    }
-
-    setIsSavingAccOtp(true)
-    setAccOtpError(null)
-    setAccOtpSuccess(null)
-
-    try {
-      const response = await axiosInstance.post('/dms-otp', {
-        code: accOtpCode.trim(),
-      })
-      if (response.data.status === 'success') {
-        setAccOtpSuccess('Accelerator OTP saved successfully!')
-        setAccOtpCode('')
-        await fetchAccOtps()
-        setTimeout(() => setAccOtpSuccess(null), 3000)
-      } else {
-        setAccOtpError('Failed to save Accelerator OTP')
-      }
-    } catch (err) {
-      setAccOtpError('Error saving Accelerator OTP')
-      console.error('Error saving Accelerator OTP:', err)
-    } finally {
-      setIsSavingAccOtp(false)
-    }
-  }
-
-  /* ─── Live Insurance handler (guarded) ─────────────────────── */
-  const handleLiveInsuranceClick = () => {
-    if (!hasLiveInsurance) return
-    setInsuranceModal(true)
-  }
-
   /* ─── Poll unread count periodically ───────────────────────── */
   useEffect(() => {
     if (!canSeeNotifications) return
@@ -3164,8 +2999,6 @@ const AppHeader = () => {
     document.addEventListener('scroll', handleScroll)
     return () => document.removeEventListener('scroll', handleScroll)
   }, [])
-
-  const formatNumber = (num) => num?.toLocaleString() || 0
 
   /* ─── inline styles ─────────────────────────────────────────── */
   const s = {
@@ -3366,50 +3199,6 @@ const AppHeader = () => {
       padding: '50px 20px',
       color: '#6c757d',
     },
-    /* OTP styles */
-    otpContainer: { padding: '20px' },
-    otpItem: {
-      display: 'flex',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      padding: '16px 20px',
-      background: '#f8f9fa',
-      borderRadius: 8,
-      border: '1px solid #e9ecef',
-    },
-    otpCode: {
-      fontSize: 20,
-      fontWeight: 700,
-      color: '#0d6efd',
-      fontFamily: 'monospace',
-      letterSpacing: 3,
-    },
-    otpId: { fontSize: 12, color: '#6c757d', fontFamily: 'monospace', marginTop: 4 },
-    otpEmpty: {
-      textAlign: 'center',
-      padding: '30px 20px',
-      color: '#6c757d',
-    },
-    createOtpSection: {
-      background: '#f8f9fa',
-      padding: '16px',
-      borderRadius: 8,
-      border: '1px solid #e9ecef',
-      marginBottom: 20,
-    },
-    otpDetailCard: {
-      background: 'white',
-      padding: '16px',
-      borderRadius: 8,
-      border: '1px solid #e9ecef',
-    },
-    otpLabel: {
-      fontSize: 12,
-      color: '#6c757d',
-      marginBottom: 4,
-      textTransform: 'uppercase',
-      letterSpacing: 0.5,
-    },
   }
 
   /* ─── Notification item renderer ───────────────────────────── */
@@ -3509,95 +3298,6 @@ const AppHeader = () => {
           </CHeaderToggler>
 
           <CHeaderNav className="align-items-center">
-            {/* ✅ Accelerator OTP Button — gated by HEADER FEATURES / Accelerator OTP / VIEW */}
-            {hasAcceleratorOtp && (
-              <div
-                className="d-flex align-items-center justify-content-center"
-                style={{
-                  cursor: 'pointer',
-                  padding: '4px 12px',
-                  borderRadius: 6,
-                  border: '1px solid #dee2e6',
-                  background: '#f8f9fa',
-                  marginRight: 12,
-                  transition: 'all 0.2s',
-                  gap: 6,
-                }}
-                onClick={handleAccOtpClick}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = '#e9ecef'
-                  e.currentTarget.style.borderColor = '#ced4da'
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = '#f8f9fa'
-                  e.currentTarget.style.borderColor = '#dee2e6'
-                }}
-              >
-                <CIcon icon={cilShieldAlt} size="sm" style={{ color: '#0d6efd' }} />
-                <span style={{ fontSize: 13, fontWeight: 500, color: '#212529' }}>
-                  Accelerator OTP
-                </span>
-              </div>
-            )}
-
-            {/* ✅ Today's OTP Button — gated by HEADER FEATURES / Today's OTP / VIEW */}
-            {hasTodaysOtp && (
-              <div
-                className="d-flex align-items-center justify-content-center"
-                style={{
-                  cursor: 'pointer',
-                  padding: '4px 12px',
-                  borderRadius: 6,
-                  border: '1px solid #dee2e6',
-                  background: '#f8f9fa',
-                  marginRight: 12,
-                  transition: 'all 0.2s',
-                  gap: 6,
-                }}
-                onClick={handleOtpClick}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = '#e9ecef'
-                  e.currentTarget.style.borderColor = '#ced4da'
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = '#f8f9fa'
-                  e.currentTarget.style.borderColor = '#dee2e6'
-                }}
-              >
-                <CIcon icon={cilLockLocked} size="sm" style={{ color: '#0d6efd' }} />
-                <span style={{ fontSize: 13, fontWeight: 500, color: '#212529' }}>Today's OTP</span>
-              </div>
-            )}
-
-            {/* ✅ Live Insurance Button — gated by HEADER FEATURES / Live Insurance / VIEW */}
-            {hasLiveInsurance && (
-              <div
-                className="d-flex align-items-center justify-content-center"
-                style={{
-                  cursor: 'pointer',
-                  padding: '4px 12px',
-                  borderRadius: 6,
-                  border: '1px solid #dee2e6',
-                  background: '#f8f9fa',
-                  marginRight: 12,
-                  transition: 'all 0.2s',
-                  gap: 6,
-                }}
-                onClick={handleLiveInsuranceClick}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = '#e9ecef'
-                  e.currentTarget.style.borderColor = '#ced4da'
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = '#f8f9fa'
-                  e.currentTarget.style.borderColor = '#dee2e6'
-                }}
-              >
-                <CIcon icon={cilShieldAlt} size="sm" style={{ color: '#0d6efd' }} />
-                <span style={{ fontSize: 13, fontWeight: 500, color: '#212529' }}>Live Insurance</span>
-              </div>
-            )}
-
             {/* Notification Bell */}
             <div
               className="position-relative d-flex align-items-center justify-content-center"
@@ -3791,291 +3491,6 @@ const AppHeader = () => {
           </div>
         </CModalFooter>
       </CModal>
-
-      {/* ── OTP Modal ─────────────────────────────────── */}
-      <CModal
-        visible={otpModal}
-        onClose={() => setOtpModal(false)}
-        size="md"
-        scrollable
-        alignment="center"
-      >
-        <CModalHeader
-          style={{ borderBottom: '1px solid #e9ecef', paddingBottom: 12 }}
-          closeButton={false}
-        >
-          <div className="d-flex align-items-center justify-content-between w-100">
-            <div className="d-flex align-items-center gap-2">
-              <div style={s.iconCircle}>
-                <CIcon icon={cilLockLocked} size="sm" style={{ color: '#0d6efd' }} />
-              </div>
-              <div>
-                <CModalTitle style={{ fontSize: 15, fontWeight: 600, marginBottom: 0 }}>
-                  Today's OTP
-                </CModalTitle>
-                <p style={s.headerSub}>Manage OTP codes</p>
-              </div>
-            </div>
-            <button
-              onClick={() => setOtpModal(false)}
-              style={{
-                background: '#f1f3f5',
-                border: '1px solid #dee2e6',
-                borderRadius: '50%',
-                width: 28,
-                height: 28,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-                padding: 0,
-              }}
-            >
-              <CIcon icon={cilX} size="sm" style={{ color: '#6c757d' }} />
-            </button>
-          </div>
-        </CModalHeader>
-
-        <CModalBody>
-          <div style={s.otpContainer}>
-            {/* Create OTP Section */}
-            <div style={s.createOtpSection}>
-              <CForm onSubmit={(e) => { e.preventDefault(); createOtp(); }}>
-                <div className="d-flex align-items-center gap-2">
-                  <CInputGroup>
-                    <CInputGroupText>
-                      <CIcon icon={cilPlus} size="sm" />
-                    </CInputGroupText>
-                    <CFormInput
-                      placeholder="Enter OTP code (e.g., 123456)"
-                      value={otpCode}
-                      onChange={(e) => setOtpCode(e.target.value)}
-                      disabled={isCreatingOtp}
-                      style={{ fontSize: 14 }}
-                    />
-                  </CInputGroup>
-                  <CButton
-                    color="primary"
-                    onClick={createOtp}
-                    disabled={isCreatingOtp || !otpCode.trim()}
-                    style={{ whiteSpace: 'nowrap' }}
-                  >
-                    {isCreatingOtp ? (
-                      <>
-                        <CSpinner size="sm" className="me-1" />
-                        Creating...
-                      </>
-                    ) : (
-                      'Create OTP'
-                    )}
-                  </CButton>
-                </div>
-                {otpError && (
-                  <CAlert color="danger" className="mt-2 mb-0" style={{ fontSize: 13 }}>
-                    {otpError}
-                  </CAlert>
-                )}
-                {otpSuccess && (
-                  <CAlert color="success" className="mt-2 mb-0" style={{ fontSize: 13 }}>
-                    {otpSuccess}
-                  </CAlert>
-                )}
-              </CForm>
-            </div>
-
-            {/* OTP Display */}
-            {otpLoading ? (
-              <div className="text-center py-4">
-                <CSpinner color="primary" />
-                <p className="mt-2 mb-0 text-muted" style={{ fontSize: 13 }}>
-                  Loading OTP...
-                </p>
-              </div>
-            ) : otpData?.otp ? (
-              <div>
-                <div className="d-flex justify-content-between align-items-center mb-3">
-                  <span style={{ fontSize: 13, color: '#6c757d' }}>
-                    Current OTP
-                  </span>
-                </div>
-                <div style={s.otpItem}>
-                  <div>
-                    <div style={s.otpLabel}>OTP Code</div>
-                    <div style={s.otpCode}>{otpData.otp.code}</div>
-                  </div>
-                  <CBadge color="success" style={{ fontSize: 12, padding: '6px 14px' }}>
-                    Active
-                  </CBadge>
-                </div>
-              </div>
-            ) : (
-              <div style={s.otpEmpty}>
-                <CIcon icon={cilList} size="xl" style={{ color: '#dee2e6', marginBottom: 12 }} />
-                <p style={{ margin: 0, fontSize: 14, fontWeight: 500 }}>No OTP found</p>
-                <p style={{ margin: '4px 0 0', fontSize: 13, color: '#6c757d' }}>
-                  Create an OTP code using the form above
-                </p>
-              </div>
-            )}
-          </div>
-        </CModalBody>
-
-        <CModalFooter
-          style={{ ...s.footer, display: 'flex', justifyContent: 'flex-end', gap: 8 }}
-        >
-          <button style={s.btnClose} onClick={() => setOtpModal(false)}>
-            Close
-          </button>
-        </CModalFooter>
-      </CModal>
-
-      {/* ── Accelerator OTP Modal ──────────────────────────────── */}
-      <CModal
-        visible={accOtpModal}
-        onClose={() => setAccOtpModal(false)}
-        size="md"
-        scrollable
-        alignment="center"
-      >
-        <CModalHeader
-          style={{ borderBottom: '1px solid #e9ecef', paddingBottom: 12 }}
-          closeButton={false}
-        >
-          <div className="d-flex align-items-center justify-content-between w-100">
-            <div className="d-flex align-items-center gap-2">
-              <div style={s.iconCircle}>
-                <CIcon icon={cilShieldAlt} size="sm" style={{ color: '#0d6efd' }} />
-              </div>
-              <div>
-                <CModalTitle style={{ fontSize: 15, fontWeight: 600, marginBottom: 0 }}>
-                  Accelerator OTP
-                </CModalTitle>
-                <p style={s.headerSub}>Manage Accelerator OTP code</p>
-              </div>
-            </div>
-            <button
-              onClick={() => setAccOtpModal(false)}
-              style={{
-                background: '#f1f3f5',
-                border: '1px solid #dee2e6',
-                borderRadius: '50%',
-                width: 28,
-                height: 28,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-                padding: 0,
-              }}
-            >
-              <CIcon icon={cilX} size="sm" style={{ color: '#6c757d' }} />
-            </button>
-          </div>
-        </CModalHeader>
-
-        <CModalBody>
-          <div style={s.otpContainer}>
-            {/* Save OTP Section */}
-            <div style={s.createOtpSection}>
-              <CForm
-                onSubmit={(e) => {
-                  e.preventDefault()
-                  saveAccOtp()
-                }}
-              >
-                <div className="d-flex align-items-center gap-2">
-                  <CInputGroup>
-                    <CInputGroupText>
-                      <CIcon icon={cilPlus} size="sm" />
-                    </CInputGroupText>
-                    <CFormInput
-                      placeholder="Enter Accelerator OTP (e.g., 1234)"
-                      value={accOtpCode}
-                      onChange={(e) => setAccOtpCode(e.target.value)}
-                      disabled={isSavingAccOtp}
-                      style={{ fontSize: 14 }}
-                    />
-                  </CInputGroup>
-                  <CButton
-                    color="primary"
-                    onClick={saveAccOtp}
-                    disabled={isSavingAccOtp || !accOtpCode.trim()}
-                    style={{ whiteSpace: 'nowrap' }}
-                  >
-                    {isSavingAccOtp ? (
-                      <>
-                        <CSpinner size="sm" className="me-1" />
-                        Saving...
-                      </>
-                    ) : (
-                      'Save OTP'
-                    )}
-                  </CButton>
-                </div>
-                {accOtpError && (
-                  <CAlert color="danger" className="mt-2 mb-0" style={{ fontSize: 13 }}>
-                    {accOtpError}
-                  </CAlert>
-                )}
-                {accOtpSuccess && (
-                  <CAlert color="success" className="mt-2 mb-0" style={{ fontSize: 13 }}>
-                    {accOtpSuccess}
-                  </CAlert>
-                )}
-              </CForm>
-            </div>
-
-            {/* OTP Display */}
-            {accOtpLoading ? (
-              <div className="text-center py-4">
-                <CSpinner color="primary" />
-                <p className="mt-2 mb-0 text-muted" style={{ fontSize: 13 }}>
-                  Loading Accelerator OTP...
-                </p>
-              </div>
-            ) : accOtpData?.dmsOtp?.code ? (
-              <div>
-                <div className="d-flex justify-content-between align-items-center mb-3">
-                  <span style={{ fontSize: 13, color: '#6c757d' }}>
-                    Current Accelerator OTP
-                  </span>
-                </div>
-                <div style={s.otpItem}>
-                  <div>
-                    <div style={s.otpLabel}>OTP Code</div>
-                    <div style={s.otpCode}>{accOtpData.dmsOtp.code}</div>
-                  </div>
-                  <CBadge color="success" style={{ fontSize: 12, padding: '6px 14px' }}>
-                    Active
-                  </CBadge>
-                </div>
-              </div>
-            ) : (
-              <div style={s.otpEmpty}>
-                <CIcon icon={cilList} size="xl" style={{ color: '#dee2e6', marginBottom: 12 }} />
-                <p style={{ margin: 0, fontSize: 14, fontWeight: 500 }}>No Accelerator OTP found</p>
-                <p style={{ margin: '4px 0 0', fontSize: 13, color: '#6c757d' }}>
-                  Save an OTP code using the form above
-                </p>
-              </div>
-            )}
-          </div>
-        </CModalBody>
-
-        <CModalFooter
-          style={{ ...s.footer, display: 'flex', justifyContent: 'flex-end', gap: 8 }}
-        >
-          <button style={s.btnClose} onClick={() => setAccOtpModal(false)}>
-            Close
-          </button>
-        </CModalFooter>
-      </CModal>
-
-      {/* ── Insurance Live Modal ─────────────────────────────────── */}
-      <InsuranceLive
-        visible={insuranceModal}
-        onClose={() => setInsuranceModal(false)}
-      />
     </>
   )
 }

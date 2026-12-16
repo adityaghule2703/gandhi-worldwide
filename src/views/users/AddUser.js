@@ -26766,7 +26766,7 @@
 
 
 
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect, useContext, useMemo } from 'react';
 import '../../css/permission.css';
 import '../../css/form.css';
 import {
@@ -26807,6 +26807,12 @@ import { showError, showFormSubmitError, showFormSubmitToast } from 'src/utils/s
 import axiosInstance from 'src/axiosInstance';
 import { jwtDecode } from 'jwt-decode';
 import { AuthContext } from '../../context/AuthContext';
+import { MODULES, PAGES } from 'src/utils/modulePermissions';
+import {
+  SUBSCRIPTION_PLANS,
+  getSubscriptionPlan,
+  isPageAllowedBySubscription,
+} from 'src/utils/subscriptionPermissions'; // <- change to the actual path of your plan file
 
 
 const permissionLabelMap = {
@@ -28224,6 +28230,53 @@ const getPermissionDisplayLabel = (permission, isTab = false) => {
   return permissionLabelMap[permission] || permission;
 };
 
+// ===== SUBSCRIPTION PLAN HELPERS =====
+const normKey = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+// sidebar header name -> MODULES key value
+const findModuleKey = (mainHeader) => {
+  const target = normKey(mainHeader);
+  for (const [k, v] of Object.entries(MODULES)) {
+    if (normKey(v) === target || normKey(k) === target) return v;
+  }
+  return null;
+};
+
+// sidebar page name -> PAGES key value(s)
+const findPageKeys = (pageName) => {
+  const target = normKey(pageName);
+  const matches = [];
+  Object.values(PAGES).forEach((group) => {
+    if (group && typeof group === 'object') {
+      Object.entries(group).forEach(([k, v]) => {
+        if (normKey(v) === target || normKey(k) === target) matches.push(v);
+      });
+    }
+  });
+  return matches;
+};
+
+const isSidebarPageAllowed = (plan, mainHeader, pageName) => {
+  if (plan !== SUBSCRIPTION_PLANS.BASIC) return true;
+  const moduleKey = findModuleKey(mainHeader);
+  if (!moduleKey) return false; // module not part of BASIC
+  const candidates = findPageKeys(pageName);
+  if (candidates.length === 0) {
+    return isPageAllowedBySubscription(plan, moduleKey, pageName);
+  }
+  return candidates.some((pk) => isPageAllowedBySubscription(plan, moduleKey, pk));
+};
+
+const getVisibleSidebar = (plan) => {
+  if (plan !== SUBSCRIPTION_PLANS.BASIC) return sidebarStructure;
+  const result = {};
+  Object.entries(sidebarStructure).forEach(([mainHeader, cfg]) => {
+    const pages = cfg.pages.filter((p) => isSidebarPageAllowed(plan, mainHeader, p.name));
+    if (pages.length > 0) result[mainHeader] = { ...cfg, pages };
+  });
+  return result;
+};
+
 // Error boundary component for form sections
 const FormErrorBoundary = ({ children, section }) => {
   const [hasError, setHasError] = useState(false);
@@ -28310,6 +28363,7 @@ function AddUser() {
   const [pagePermissions, setPagePermissions] = useState({});
   const [tabPermissions, setTabPermissions] = useState({});
   const [mainHeaderAccess, setMainHeaderAccess] = useState({});
+  const [subscriptionPlan, setSubscriptionPlan] = useState(SUBSCRIPTION_PLANS.BASIC); // safe default
   const { refreshPermissions, user: authUser } = useContext(AuthContext);
   const navigate = useNavigate();
   const { id } = useParams();
@@ -28433,7 +28487,8 @@ function AddUser() {
           fetchBranches(),
           fetchSubdealers(),
           fetchVerticles(),
-          fetchAllPermissions()
+          fetchAllPermissions(),
+          fetchSubscriptionPlan()
         ]);
         
         if (id) {
@@ -28603,6 +28658,9 @@ function AddUser() {
     }
   };
 
+  // NOTE: loaders below intentionally initialise state from the FULL sidebarStructure
+  // (not the plan-filtered one) because they run inside closures created before the
+  // subscription plan is known. Display and submit are filtered by activeSidebar.
   const loadUserPermissions = async (userData, userPermissions = []) => {
     setIsLoadingPermissions(true);
     try {
@@ -28792,6 +28850,19 @@ function AddUser() {
     }
   };
 
+  // Fetch subscription plan from /auth/me
+  const fetchSubscriptionPlan = async () => {
+    try {
+      const res = await axiosInstance.get('/auth/me');
+      const meData = res.data?.data ?? res.data;
+      setSubscriptionPlan(getSubscriptionPlan(meData));
+    } catch (error) {
+      // on failure fall back to BASIC (most restrictive)
+      setSubscriptionPlan(SUBSCRIPTION_PLANS.BASIC);
+      console.error('Failed to fetch subscription plan', error);
+    }
+  };
+
   const fetchRolePermissionsData = async (roleId) => {
     if (!roleId) return;
     
@@ -28977,6 +29048,17 @@ function AddUser() {
     return null;
   };
 
+  // Sidebar filtered by the tenant's subscription plan (BASIC => limited pages)
+  const activeSidebar = useMemo(() => getVisibleSidebar(subscriptionPlan), [subscriptionPlan]);
+
+  // Is a permission record (from /roles/permissions) allowed for this plan?
+  const isPermissionAllowedByPlan = (perm) => {
+    if (subscriptionPlan !== SUBSCRIPTION_PLANS.BASIC) return true;
+    const mainHeader = findMainHeaderByModule(perm.module);
+    if (!mainHeader || !activeSidebar[mainHeader]) return false;
+    return activeSidebar[mainHeader].pages.some((p) => p.name === perm.page);
+  };
+
   // Helper to find subdealer role
   const findSubdealerRole = () => {
     if (!roles || roles.length === 0) return null;
@@ -28992,10 +29074,10 @@ function AddUser() {
     const permissionIds = [];
     
     Object.keys(mainHeaderAccess).forEach(mainHeader => {
-      if (mainHeaderAccess[mainHeader]) {
+      if (mainHeaderAccess[mainHeader] && activeSidebar[mainHeader]) {
         const apiModuleNames = moduleNameMap[mainHeader];
         
-        sidebarStructure[mainHeader].pages.forEach(page => {
+        activeSidebar[mainHeader].pages.forEach(page => {
           const pageKey = `${mainHeader}_${page.name}`;
           const pagePerms = pagePermissions[pageKey] || {};
           
@@ -29642,7 +29724,7 @@ function AddUser() {
     }
   };
 
-  // Handle global actions for the three buttons
+  // Handle global actions for the three buttons (plan-aware)
   const handleGlobalAction = (actionType) => {
     try {
       switch (actionType) {
@@ -29677,16 +29759,18 @@ function AddUser() {
           break;
           
         case 'selectAll':
-          const allPermissionIds = permissionsList.map(perm => perm._id);
+          const allPermissionIds = permissionsList
+            .filter(isPermissionAllowedByPlan)
+            .map(perm => perm._id);
           setFormData(prev => ({ ...prev, permissions: allPermissionIds }));
           
           const allPagePermissions = {};
           const allTabPermissions = {};
-          Object.keys(sidebarStructure).forEach(mainHeader => {
-            sidebarStructure[mainHeader].pages.forEach(page => {
+          Object.keys(activeSidebar).forEach(mainHeader => {
+            activeSidebar[mainHeader].pages.forEach(page => {
               const pageKey = `${mainHeader}_${page.name}`;
               const pagePerms = {};
-              sidebarStructure[mainHeader].availablePermissions.forEach(permType => {
+              activeSidebar[mainHeader].availablePermissions.forEach(permType => {
                 pagePerms[permType] = checkPermissionExists(mainHeader, page.name, permType, null);
               });
               allPagePermissions[pageKey] = pagePerms;
@@ -29695,7 +29779,7 @@ function AddUser() {
                 page.tabs.forEach(tab => {
                   const tabKey = `${mainHeader}_${page.name}_${tab}`;
                   const tabPerms = {};
-                  sidebarStructure[mainHeader].availablePermissions.forEach(permType => {
+                  activeSidebar[mainHeader].availablePermissions.forEach(permType => {
                     tabPerms[permType] = checkPermissionExists(mainHeader, page.name, permType, tab);
                   });
                   allTabPermissions[tabKey] = tabPerms;
@@ -29709,17 +29793,17 @@ function AddUser() {
           
         case 'viewOnly':
           const viewPermissionIds = permissionsList
-            .filter(perm => perm.action === 'VIEW' || perm.action === 'READ')
+            .filter(perm => (perm.action === 'VIEW' || perm.action === 'READ') && isPermissionAllowedByPlan(perm))
             .map(perm => perm._id);
           setFormData(prev => ({ ...prev, permissions: viewPermissionIds }));
           
           const viewPagePermissions = {};
           const viewTabPermissions = {};
-          Object.keys(sidebarStructure).forEach(mainHeader => {
-            sidebarStructure[mainHeader].pages.forEach(page => {
+          Object.keys(activeSidebar).forEach(mainHeader => {
+            activeSidebar[mainHeader].pages.forEach(page => {
               const pageKey = `${mainHeader}_${page.name}`;
               const pagePerms = {};
-              sidebarStructure[mainHeader].availablePermissions.forEach(permType => {
+              activeSidebar[mainHeader].availablePermissions.forEach(permType => {
                 if (permType === 'VIEW') {
                   pagePerms[permType] = checkPermissionExists(mainHeader, page.name, permType, null);
                 } else {
@@ -29732,7 +29816,7 @@ function AddUser() {
                 page.tabs.forEach(tab => {
                   const tabKey = `${mainHeader}_${page.name}_${tab}`;
                   const tabPerms = {};
-                  sidebarStructure[mainHeader].availablePermissions.forEach(permType => {
+                  activeSidebar[mainHeader].availablePermissions.forEach(permType => {
                     if (permType === 'VIEW') {
                       tabPerms[permType] = checkPermissionExists(mainHeader, page.name, permType, tab);
                     } else {
@@ -29811,7 +29895,7 @@ function AddUser() {
     }
   };
 
-  // Render permission guide modal
+  // Render permission guide modal (plan-aware)
   const renderPermissionGuideModal = () => {
     return (
       <CModal 
@@ -29825,17 +29909,17 @@ function AddUser() {
         </CModalHeader>
         <CModalBody>
           <div className="permission-guide-container">
-            {Object.keys(sidebarStructure)
+            {Object.keys(activeSidebar)
               .filter(module => module !== "Dashboard")
               .map((module) => (
                 <div key={module} className="mb-4">
                   <h5 className="text-primary mb-3">{module}</h5>
-                  {sidebarStructure[module].pages.map((page) => (
+                  {activeSidebar[module].pages.map((page) => (
                     <CCard key={page.name} className="mb-3">
                       <CCardBody>
                         <h6 className="mb-3">{page.name}</h6>
                         <div className="row">
-                          {sidebarStructure[module].availablePermissions.map((permission) => {
+                          {activeSidebar[module].availablePermissions.map((permission) => {
                             const description = getPermissionDescription(module, page.name, permission);
                             return (
                               <div key={permission} className="col-md-6 mb-2">
@@ -29932,7 +30016,7 @@ function AddUser() {
     try {
       const pageKey = tabName ? `${mainHeader}_${page}_${tabName}` : `${mainHeader}_${page}`;
       const permissions = isTab ? tabPermissions[pageKey] || {} : pagePermissions[pageKey] || {};
-      const availablePermissions = sidebarStructure[mainHeader].availablePermissions;
+      const availablePermissions = activeSidebar[mainHeader].availablePermissions;
       
       // For tabs, show ALL available permissions, not just VIEW
       const displayPermissions = availablePermissions;
@@ -30137,9 +30221,14 @@ function AddUser() {
     try {
       const syncedPermissionIds = extractPermissionIdsFromState();
 
-      const validPermissions = [...new Set([...syncedPermissionIds, ...formData.permissions])].filter(perm => 
-        perm !== null && perm !== undefined && perm !== ''
+      // Only permissions allowed by the subscription plan may be saved
+      const allowedIds = new Set(
+        permissionsList.filter(isPermissionAllowedByPlan).map(p => p._id)
       );
+
+      const validPermissions = [...new Set([...syncedPermissionIds, ...formData.permissions])]
+        .filter(perm => perm !== null && perm !== undefined && perm !== '')
+        .filter(perm => allowedIds.has(perm));
       
       const payload = {
         name: formData.name.trim(),
@@ -31037,9 +31126,9 @@ function AddUser() {
                     </div>
                   ) : (
                     <CAccordion activeItemKey={activeModule} onActiveItemChange={setActiveModule}>
-                      {Object.keys(sidebarStructure).map((mainHeader) => {
+                      {Object.keys(activeSidebar).map((mainHeader) => {
                         const hasAccess = mainHeaderAccess[mainHeader] || false;
-                        const pageCount = sidebarStructure[mainHeader].pages.length;
+                        const pageCount = activeSidebar[mainHeader].pages.length;
 
                         return (
                           <CAccordionItem key={mainHeader} itemKey={mainHeader}>
@@ -31086,7 +31175,7 @@ function AddUser() {
                             <CAccordionBody>
                               {hasAccess ? (
                                 <div className="pages-permissions">
-                                  {sidebarStructure[mainHeader].pages.map((page) => {
+                                  {activeSidebar[mainHeader].pages.map((page) => {
                                     const pageKey = `${mainHeader}_${page.name}`;
                                     const isExpanded = expandedPages[pageKey] || false;
                                     const pageHasTabs = page.tabs && page.tabs.length > 0;
@@ -31183,4 +31272,4 @@ function AddUser() {
   );
 }
 
-export default AddUser;
+export default AddUser; 

@@ -6207,7 +6207,7 @@
 
 
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   CInputGroup,
   CInputGroupText,
@@ -6244,6 +6244,12 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { showFormSubmitError, showFormSubmitToast } from 'src/utils/sweetAlerts';
 import axiosInstance from 'src/axiosInstance';
 import FormButtons from 'src/utils/FormButtons';
+import { MODULES, PAGES } from 'src/utils/modulePermissions';
+import {
+  SUBSCRIPTION_PLANS,
+  getSubscriptionPlan,
+  isPageAllowedBySubscription,
+} from 'src/utils/subscriptionPermissions'; // <- change to the actual path of your plan file
 import '../../css/form.css';
 import '../../css/table.css';
 
@@ -7362,6 +7368,53 @@ const getPermissionDescription = (module, page, permission) => {
   return "No description available";
 };
 
+// ===== SUBSCRIPTION PLAN HELPERS =====
+const normKey = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+// sidebar header name -> MODULES key value
+const findModuleKey = (mainHeader) => {
+  const target = normKey(mainHeader);
+  for (const [k, v] of Object.entries(MODULES)) {
+    if (normKey(v) === target || normKey(k) === target) return v;
+  }
+  return null;
+};
+
+// sidebar page name -> PAGES key value(s)
+const findPageKeys = (pageName) => {
+  const target = normKey(pageName);
+  const matches = [];
+  Object.values(PAGES).forEach((group) => {
+    if (group && typeof group === 'object') {
+      Object.entries(group).forEach(([k, v]) => {
+        if (normKey(v) === target || normKey(k) === target) matches.push(v);
+      });
+    }
+  });
+  return matches;
+};
+
+const isSidebarPageAllowed = (plan, mainHeader, pageName) => {
+  if (plan !== SUBSCRIPTION_PLANS.BASIC) return true;
+  const moduleKey = findModuleKey(mainHeader);
+  if (!moduleKey) return false; // module not part of BASIC
+  const candidates = findPageKeys(pageName);
+  if (candidates.length === 0) {
+    return isPageAllowedBySubscription(plan, moduleKey, pageName);
+  }
+  return candidates.some((pk) => isPageAllowedBySubscription(plan, moduleKey, pk));
+};
+
+const getVisibleSidebar = (plan) => {
+  if (plan !== SUBSCRIPTION_PLANS.BASIC) return sidebarStructure;
+  const result = {};
+  Object.entries(sidebarStructure).forEach(([mainHeader, cfg]) => {
+    const pages = cfg.pages.filter((p) => isSidebarPageAllowed(plan, mainHeader, p.name));
+    if (pages.length > 0) result[mainHeader] = { ...cfg, pages };
+  });
+  return result;
+};
+
 // Error handling utility function
 const handleApiError = (error, context = 'Operation') => {
   console.error(`${context} error:`, error);
@@ -7418,8 +7471,14 @@ const CreateRoleWithHierarchy = () => {
   const [permissionsLoading, setPermissionsLoading] = useState(true);
   const [fetchError, setFetchError] = useState(null);
   const [showPermissionGuide, setShowPermissionGuide] = useState(false);
+  const [subscriptionPlan, setSubscriptionPlan] = useState(SUBSCRIPTION_PLANS.BASIC); // safe default
+  const [planLoading, setPlanLoading] = useState(true);
+
+  // Sidebar filtered by the tenant's subscription plan (BASIC => limited pages)
+  const activeSidebar = useMemo(() => getVisibleSidebar(subscriptionPlan), [subscriptionPlan]);
 
   useEffect(() => {
+    fetchSubscriptionPlan();
     fetchPermissions();
   }, []);
 
@@ -7447,6 +7506,22 @@ const CreateRoleWithHierarchy = () => {
     }, 10000);
   };
 
+  // Fetch subscription plan from /auth/me
+  const fetchSubscriptionPlan = async () => {
+    try {
+      setPlanLoading(true);
+      const res = await axiosInstance.get('/auth/me');
+      const meData = res.data?.data ?? res.data;
+      setSubscriptionPlan(getSubscriptionPlan(meData));
+    } catch (error) {
+      // on failure fall back to BASIC (most restrictive)
+      setSubscriptionPlan(SUBSCRIPTION_PLANS.BASIC);
+      console.error('Failed to fetch subscription plan', error);
+    } finally {
+      setPlanLoading(false);
+    }
+  };
+
   const fetchPermissions = async () => {
     try {
       setPermissionsLoading(true);
@@ -7461,6 +7536,8 @@ const CreateRoleWithHierarchy = () => {
     }
   };
 
+  // NOTE: initialisation/loading below intentionally uses the FULL sidebarStructure.
+  // Display and payload generation use activeSidebar (plan-filtered).
   const initializeEmptyPermissions = () => {
     try {
       const initialMainHeaderAccess = {};
@@ -7910,7 +7987,8 @@ const CreateRoleWithHierarchy = () => {
       };
 
       // Build moduleAccess, pageAccess, tabAccess and permissions
-      Object.keys(sidebarStructure).forEach(mainHeader => {
+      // Only modules/pages allowed by the subscription plan are included (activeSidebar)
+      Object.keys(activeSidebar).forEach(mainHeader => {
         const hasAccess = mainHeaderAccess[mainHeader] || false;
         const apiModuleName = getApiModuleName(mainHeader);
         
@@ -7922,13 +8000,13 @@ const CreateRoleWithHierarchy = () => {
           payload.pageAccess[apiModuleName] = {};
           payload.tabAccess[apiModuleName] = {};
           
-          sidebarStructure[mainHeader].pages.forEach(page => {
+          activeSidebar[mainHeader].pages.forEach(page => {
             const pageKey = `${mainHeader}_${page.name}`;
             const pagePerms = pagePermissions[pageKey] || {};
             
             // Get selected permissions for this page
             const selectedPagePermissions = [];
-            sidebarStructure[mainHeader].availablePermissions.forEach(permType => {
+            activeSidebar[mainHeader].availablePermissions.forEach(permType => {
               if (pagePerms[permType]) {
                 selectedPagePermissions.push(permType.toUpperCase());
               }
@@ -7950,7 +8028,7 @@ const CreateRoleWithHierarchy = () => {
                 
                 // Get selected permissions for this tab
                 const selectedTabPermissions = [];
-                sidebarStructure[mainHeader].availablePermissions.forEach(permType => {
+                activeSidebar[mainHeader].availablePermissions.forEach(permType => {
                   if (tabPerms[permType]) {
                     selectedTabPermissions.push(permType.toUpperCase());
                   }
@@ -8061,45 +8139,45 @@ const CreateRoleWithHierarchy = () => {
   };
 
   // Get all tab permissions that exist in API for a page
-const getAvailableTabsForPage = (mainHeader, page) => {
-  try {
-    const apiModuleNames = moduleNameMap[mainHeader];
-    if (!apiModuleNames || !apiModuleNames.length) return [];
-    
-    const tabs = new Set();
-    
-    // First, check permissionsList for tabs
-    permissionsList.forEach(perm => {
-      if (apiModuleNames.some(apiModuleName => 
-        perm.module.toUpperCase() === apiModuleName.toUpperCase()
-      ) && 
-      perm.page === page && 
-      perm.tab) {
-        tabs.add(perm.tab);
-      }
-    });
-    
-    // Also check sidebarStructure for tabs defined there
-    // This ensures tabs like "INSURANCE RENEWAL" show up even if not in API yet
-    const pageConfig = sidebarStructure[mainHeader]?.pages?.find(p => p.name === page);
-    if (pageConfig?.tabs) {
-      pageConfig.tabs.forEach(tab => {
-        // For Insurance Renewal, always show it if it's defined in sidebar
-        if (mainHeader === "Insurance" && page === "Insurance Details" && 
-            (tab === "INSURANCE RENEWAL" || tab === "INSURANCE_RENEWAL")) {
-          tabs.add(tab);
+  const getAvailableTabsForPage = (mainHeader, page) => {
+    try {
+      const apiModuleNames = moduleNameMap[mainHeader];
+      if (!apiModuleNames || !apiModuleNames.length) return [];
+      
+      const tabs = new Set();
+      
+      // First, check permissionsList for tabs
+      permissionsList.forEach(perm => {
+        if (apiModuleNames.some(apiModuleName => 
+          perm.module.toUpperCase() === apiModuleName.toUpperCase()
+        ) && 
+        perm.page === page && 
+        perm.tab) {
+          tabs.add(perm.tab);
         }
       });
+      
+      // Also check sidebarStructure for tabs defined there
+      // This ensures tabs like "INSURANCE RENEWAL" show up even if not in API yet
+      const pageConfig = sidebarStructure[mainHeader]?.pages?.find(p => p.name === page);
+      if (pageConfig?.tabs) {
+        pageConfig.tabs.forEach(tab => {
+          // For Insurance Renewal, always show it if it's defined in sidebar
+          if (mainHeader === "Insurance" && page === "Insurance Details" && 
+              (tab === "INSURANCE RENEWAL" || tab === "INSURANCE_RENEWAL")) {
+            tabs.add(tab);
+          }
+        });
+      }
+      
+      return Array.from(tabs);
+    } catch (error) {
+      console.error('Error getting available tabs:', error);
+      return [];
     }
-    
-    return Array.from(tabs);
-  } catch (error) {
-    console.error('Error getting available tabs:', error);
-    return [];
-  }
-};
+  };
 
-  // Render permission guide modal
+  // Render permission guide modal (plan-aware)
   const renderPermissionGuideModal = () => {
     return (
       <CModal 
@@ -8113,17 +8191,17 @@ const getAvailableTabsForPage = (mainHeader, page) => {
         </CModalHeader>
         <CModalBody>
           <div className="permission-guide-container">
-            {Object.keys(sidebarStructure)
+            {Object.keys(activeSidebar)
               .filter(module => module !== "Dashboard")
               .map((module) => (
                 <div key={module} className="mb-4">
                   <h5 className="text-primary mb-3">{module}</h5>
-                  {sidebarStructure[module].pages.map((page) => (
+                  {activeSidebar[module].pages.map((page) => (
                     <CCard key={page.name} className="mb-3">
                       <CCardBody>
                         <h6 className="mb-3">{page.name}</h6>
                         <div className="row">
-                          {sidebarStructure[module].availablePermissions.map((permission) => {
+                          {activeSidebar[module].availablePermissions.map((permission) => {
                             const description = getPermissionDescription(module, page.name, permission);
                             return (
                               <div key={permission} className="col-md-6 mb-2">
@@ -8220,7 +8298,7 @@ const getAvailableTabsForPage = (mainHeader, page) => {
     try {
       const pageKey = tabName ? `${mainHeader}_${page}_${tabName}` : `${mainHeader}_${page}`;
       const permissions = isTab ? tabPermissions[pageKey] || {} : pagePermissions[pageKey] || {};
-      const availablePermissions = sidebarStructure[mainHeader].availablePermissions;
+      const availablePermissions = activeSidebar[mainHeader].availablePermissions;
       
       // For tabs, show ALL available permissions, not just VIEW
       const displayPermissions = availablePermissions;
@@ -8324,7 +8402,7 @@ const getAvailableTabsForPage = (mainHeader, page) => {
     }
   };
 
-  if (permissionsLoading || loading) {
+  if (permissionsLoading || loading || planLoading) {
     return (
       <div className="d-flex justify-content-center align-items-center" style={{ height: '50vh' }}>
         <CSpinner color="primary" size="lg" />
@@ -8450,11 +8528,11 @@ const getAvailableTabsForPage = (mainHeader, page) => {
               </p>
               
               <CAccordion activeItemKey={activeModule}>
-                {Object.keys(sidebarStructure)
+                {Object.keys(activeSidebar)
                   .filter(mainHeader => mainHeader !== "Dashboard")
                   .map((mainHeader) => {
                   const hasAccess = mainHeaderAccess[mainHeader] || false;
-                  const pageCount = sidebarStructure[mainHeader].pages.length;
+                  const pageCount = activeSidebar[mainHeader].pages.length;
 
                   return (
                     <CAccordionItem key={mainHeader} itemKey={mainHeader}>
@@ -8500,7 +8578,7 @@ const getAvailableTabsForPage = (mainHeader, page) => {
                       <CAccordionBody>
                         {hasAccess ? (
                           <div className="pages-permissions">
-                            {sidebarStructure[mainHeader].pages.map((page) => {
+                            {activeSidebar[mainHeader].pages.map((page) => {
                               const pageKey = `${mainHeader}_${page.name}`;
                               const isExpanded = expandedPages[pageKey] || false;
                               const pageHasTabs = page.tabs && page.tabs.length > 0;
