@@ -2630,7 +2630,7 @@ export const hasSafePagePermission = (permissions, module, page, action, tab = n
       return false;
     }
     
-    const moduleUpper = module.toUpperCase();
+    const moduleUpper = module.toUpperCase().replace(/_/g, ' ');
     const pageUpper = page;
     const actionUpper = action.toUpperCase();
     const tabUpper = tab ? String(tab).toUpperCase() : null;
@@ -2640,7 +2640,7 @@ export const hasSafePagePermission = (permissions, module, page, action, tab = n
         return false;
       }
       
-      const permModule = permission.module ? String(permission.module).toUpperCase() : '';
+      const permModule = permission.module ? String(permission.module).toUpperCase().replace(/_/g, ' ') : '';
       const permPage = permission.page ? String(permission.page) : '';
       const permAction = permission.action ? String(permission.action).toUpperCase() : '';
       const permTab = permission.tab ? String(permission.tab).toUpperCase() : '';
