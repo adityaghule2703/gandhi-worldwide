@@ -10,7 +10,10 @@ const Invoice = React.lazy(() => import('../views/servicemanagement/invoice/Invo
 const InvoiceDayBook = React.lazy(() => import('../views/servicemanagement/invoice/InvoiceDayBook'))
 const InvoiceCashBook = React.lazy(() => import('../views/servicemanagement/invoice/InvoiceCashBook'))
 
+const ServiceAppointment = React.lazy(() => import('../views/servicemanagement/appointment/ServiceAppointment'))
+
 export const serviceManagementRoutes = [
+  { path: '/service-management/appointments', name: 'Service Appointments', element: ServiceAppointment },
  
   { path: '/service-management/parts', name: 'Parts List', element: Parts},
     { path: '/service-management/labour', name: 'Labour List', element: Labour},

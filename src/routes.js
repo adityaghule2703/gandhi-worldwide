@@ -21,12 +21,14 @@ import { DmsPunchingSystemRoutes } from './routes/dmsPunchingSystemRoutes'
 import { stockAuditRoutes } from './routes/stockAuditRoutes'
 
 const Dashboard = React.lazy(() => import('./views/dashboard/Dashboard'))
+const AutoverseDashboard = React.lazy(() => import('./views/autoverse/AutoverseDashboard'))
 
 const Widgets = React.lazy(() => import('./views/widgets/Widgets'))
 
 const routes = [
   { path: '/', exact: true, name: 'Home' },
   { path: '/dashboard', name: 'Dashboard', element: Dashboard },
+  { path: '/autoverse-dashboard', name: 'Autoverse Dashboard', element: AutoverseDashboard },
   
   //purchase
    ...purchaseRoutes,
